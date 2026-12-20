@@ -40,30 +40,32 @@
   .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 20px; }
   #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
 
-  /* Header */
-  .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
-  .brand { display: flex; align-items: center; gap: 11px; }
+  /* Header (防换行重叠优化) */
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
   .logo {
-    width: 46px; height: 46px; border-radius: 16px;
+    width: 40px; height: 40px; flex-shrink: 0; border-radius: 14px;
     background: linear-gradient(145deg, #34d399, #059669);
-    color: #fff; font-weight: 900; font-size: 23px;
+    color: #fff; font-weight: 900; font-size: 20px;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 5px 0 #047857, 0 8px 18px rgba(16,185,129,0.28);
+    box-shadow: 0 4px 0 #047857, 0 6px 14px rgba(16,185,129,0.28);
   }
-  .brand-title { font-weight: 900; font-size: 17px; letter-spacing: 0.3px; }
-  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-  .header-btns { display: flex; align-items: center; gap: 6px; }
+  .brand-info { min-width: 0; }
+  .brand-title { font-weight: 900; font-size: 15px; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; white-space: nowrap; }
+  .header-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .pill-btn {
     border: 2px solid var(--border); background: #fff; border-radius: 99px;
-    padding: 6px 11px; font-size: 13px; font-weight: 800;
-    display: flex; align-items: center; gap: 4px; cursor: pointer;
+    padding: 5px 8px; font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; gap: 3px; cursor: pointer;
     box-shadow: 0 3px 0 #e7d7bf; transition: transform 0.14s var(--bounce), box-shadow 0.14s;
+    white-space: nowrap;
   }
   .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e7d7bf; }
   .pill-btn.gold { background: #fef3c7; border-color: #fcd34d; color: #b45309; box-shadow: 0 3px 0 #f59e0b; }
   .icon-btn {
-    width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border);
-    background: #fff; font-size: 16px; cursor: pointer;
+    width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--border);
+    background: #fff; font-size: 15px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 3px 0 #e7d7bf; transition: transform 0.14s var(--bounce);
   }
@@ -93,11 +95,11 @@
   }
 
   .btn {
-    border: none; border-radius: 16px; padding: 13px 18px;
-    font-size: 15px; font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 16px; padding: 13px 14px;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     transition: transform 0.14s var(--bounce), box-shadow 0.14s;
-    user-select: none;
+    user-select: none; white-space: nowrap;
   }
   .btn:active { transform: translateY(3px) scale(0.97); }
   .btn-primary { background: linear-gradient(180deg, #34d399, #10b981); color: #fff; box-shadow: 0 4px 0 var(--primary-dark); }
@@ -108,7 +110,7 @@
   .btn-gold:active { box-shadow: 0 1px 0 var(--accent-dark); }
   .btn-soft { background: #f8f2e7; color: #475569; border: 1.5px solid #e8dac4; box-shadow: 0 3px 0 #e5d4ba; }
   .btn-soft:active { box-shadow: 0 1px 0 #e5d4ba; }
-  .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 12px; }
+  .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 12px; }
 
   .tab-pane { animation: fadeUp 0.28s var(--ease); }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -158,7 +160,7 @@
   }
   .word-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
   .word-chip.speaking { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
-  .study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .next-wrap { margin-top: 12px; }
 
   /* Wall */
@@ -181,7 +183,7 @@
   .load-more-wrap { text-align: center; margin-top: 14px; }
 
   /* Games */
-  .game-tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+  .game-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
   .game-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
   .opt-btn { padding: 16px; font-size: 20px; border-radius: 18px; }
   .opt-btn.correct { background: linear-gradient(180deg, #34d399, #10b981) !important; color: #fff !important; border-color: #059669 !important; box-shadow: 0 4px 0 #059669 !important; transform: scale(1.06); }
@@ -239,7 +241,18 @@
   .modal-mask.show .modal { transform: translateY(0) scale(1); }
   .modal h3 { margin: 0 0 14px; font-size: 18px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
   textarea, input[type="text"], input[type="number"], select { width: 100%; padding: 11px 13px; border: 2px solid #e7dac6; border-radius: 14px; font-size: 14px; font-family: inherit; outline: none; background: #fffcf7; }
-  .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-14px); background: rgba(15,23,42,0.92); color: #fff; padding: 10px 20px; border-radius: 99px; font-size: 14px; font-weight: 700; z-index: 250; opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.28s var(--bounce); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Toast 移到导航栏上方，避免遮挡顶部金币 */
+  .toast {
+    position: fixed; bottom: 88px; left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: rgba(15,23,42,0.9); color: #fff;
+    padding: 9px 18px; border-radius: 99px;
+    font-size: 13.5px; font-weight: 700; z-index: 250;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.26s var(--bounce);
+    white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+  }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .hidden { display: none !important; }
   .trophy-row { display: flex; align-items: center; gap: 10px; padding: 11px; border-radius: 16px; border: 2px solid var(--border); margin-bottom: 8px; }
@@ -255,8 +268,8 @@
   <div class="header">
     <div class="brand">
       <div class="logo">字</div>
-      <div>
-        <div class="brand-title">小字库 · 识字成长墙</div>
+      <div class="brand-info">
+        <div class="brand-title">小字库 · 成长墙</div>
         <div class="brand-sub" id="ruleTip">认对 3 次彻底变灰</div>
       </div>
     </div>
@@ -295,8 +308,8 @@
         </div>
         <div class="words-box" id="charWords"></div>
         <div class="study-actions" id="studyBtns">
-          <button class="btn btn-danger" onclick="markAnswer(false)">😅 不认识 (入错题)</button>
-          <button class="btn btn-primary" onclick="markAnswer(true)">😊 认识了 (+5金币)</button>
+          <button class="btn btn-danger" onclick="markAnswer(false)">😅 不认识</button>
+          <button class="btn btn-primary" onclick="markAnswer(true)">😊 认识了 +5</button>
         </div>
         <div class="next-wrap hidden" id="nextAfterWrong">
           <button class="btn btn-primary" style="width:100%;" onclick="goNextStudy()">记住了，下一个 →</button>
@@ -316,7 +329,7 @@
         <button class="btn btn-sm btn-soft" id="wf-mastered" onclick="setWallFilter('mastered')">已变灰</button>
         <button class="btn btn-sm btn-gold" id="quickModeBtn" onclick="toggleQuickGray()">⚡ 快速点灰: 关</button>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:600;" id="wallHint">点汉字听标准发音；开启「快速点灰」后点击直接变灰。</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:600;" id="wallHint">点汉字听发音；开启「快速点灰」后点击直接变灰。</div>
       <div class="wall-grid" id="wallGrid"></div>
       <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
         <button class="btn btn-soft btn-sm" onclick="loadMoreWall()">加载更多汉字 ↓</button>
@@ -340,9 +353,9 @@
   <div id="tab-game" class="tab-pane hidden">
     <div class="card">
       <div class="game-tabs">
-        <button class="btn btn-sm btn-primary" id="gt-pinyin" onclick="startGame('pinyin')">🔤 拼音小测试</button>
-        <button class="btn btn-sm btn-soft" id="gt-bubble" onclick="startGame('bubble')">🫧 听音戳泡泡</button>
-        <button class="btn btn-sm btn-soft" id="gt-match" onclick="startGame('match')">🧩 汉字连连看</button>
+        <button class="btn btn-sm btn-primary" id="gt-pinyin" onclick="startGame('pinyin')">🔤 拼音测试</button>
+        <button class="btn btn-sm btn-soft" id="gt-bubble" onclick="startGame('bubble')">🫧 戳泡泡</button>
+        <button class="btn btn-sm btn-soft" id="gt-match" onclick="startGame('match')">🧩 连连看</button>
       </div>
       <div id="gameArea" style="text-align:center;padding:8px 0;"></div>
     </div>
@@ -391,13 +404,13 @@
     <div style="margin-bottom:14px;">
       <label style="font-size:13px;font-weight:800;">🎙️ 发音引擎</label>
       <select id="voiceModeSelect" style="margin-top:6px;" onchange="updateVoiceMode(this.value)">
-        <option value="online">标准播音女声（在线高清，推荐）</option>
-        <option value="native">手机自带语音（无声自动切在线）</option>
+        <option value="native">手机自带中文语音（最稳推荐）</option>
+        <option value="online">在线语音优先（失败自动切手机）</option>
       </select>
     </div>
     <div style="margin-bottom:14px;">
-      <label style="font-size:13px;font-weight:800;">🔊 朗读语速：<span id="rateVal">0.75</span>x（实时生效）</label>
-      <input type="range" id="rateSlider" min="0.55" max="1.2" step="0.05" value="0.75" style="width:100%;margin-top:6px;" oninput="updateRate(this.value)">
+      <label style="font-size:13px;font-weight:800;">🔊 朗读语速：<span id="rateVal">0.95</span>x（实时生效）</label>
+      <input type="range" id="rateSlider" min="0.6" max="1.25" step="0.05" value="0.95" style="width:100%;margin-top:6px;" oninput="updateRate(this.value)">
       <div style="margin-top:6px;text-align:right;">
         <button class="btn btn-gold btn-sm" onclick="speakText('大风吹，小草弯')">🔊 试听当前语速</button>
       </div>
@@ -486,7 +499,7 @@ const SHOP_ITEMS = [
 
 let state = {
   chars: [], coins: 0, target: 1200, dailySize: 20, masterRule: 3,
-  rate: 0.75, voiceMode: 'online', muted: false, showPinyin: true,
+  rate: 0.95, voiceMode: 'native', muted: false, showPinyin: true,
   wallFilter: 'all', quickGray: false
 };
 let dailyQueue = [], dailyIdx = 0, currentGame = 'pinyin', matchFirst = null, currentBubbleTarget = '';
@@ -582,6 +595,14 @@ function init() {
   if (!state.chars || state.chars.length === 0) {
     state.chars = SEED_DATA.map(([c, p, w]) => ({ c, p, w, ok: 0, wrong: false }));
   }
+  // 把旧版偏慢的默认值升级到更自然的语速与最稳模式
+  if (!state.v5Migrated) {
+    if ((state.rate || 0) <= 0.76) state.rate = 0.95;
+    state.voiceMode = 'native';
+    state.v5Migrated = true;
+    try { localStorage.setItem('xzk_state_v2', JSON.stringify(state)); } catch(e){}
+  }
+
   const xi = state.chars.find(x => x.c === '西'); if (xi && xi.p === 'xi') xi.p = 'xī';
 
   // 自动核实并修正多音字读音与组词不匹配的问题
@@ -601,9 +622,9 @@ function init() {
     }
   });
 
-  document.getElementById('rateSlider').value = state.rate || 0.75;
-  document.getElementById('rateVal').textContent = state.rate || 0.75;
-  document.getElementById('voiceModeSelect').value = state.voiceMode || 'online';
+  document.getElementById('rateSlider').value = state.rate || 0.95;
+  document.getElementById('rateVal').textContent = state.rate || 0.95;
+  document.getElementById('voiceModeSelect').value = state.voiceMode || 'native';
   document.getElementById('dailyInput').value = state.dailySize;
   document.getElementById('ruleSelect').value = String(state.masterRule);
   document.getElementById('soundToggle').textContent = state.muted ? '🔇' : '🔊';
@@ -627,7 +648,7 @@ function updateUI() {
   document.getElementById('coinCount').textContent = state.coins;
   document.getElementById('shopCoins').textContent = state.coins;
   document.getElementById('trophyCount').textContent = TROPHIES.filter(t => mastered >= t.target).length;
-  document.getElementById('ruleTip').textContent = state.masterRule === 1 ? '认对 1 次立即变灰' : '累计认对 3 次彻底变灰';
+  document.getElementById('ruleTip').textContent = state.masterRule === 1 ? '认对 1 次立即变灰' : '认对 3 次彻底变灰';
   document.getElementById('progressFill').style.width = Math.min(100, Math.round(mastered / state.target * 100)) + '%';
   renderWall(); renderWrong();
 }
@@ -642,24 +663,73 @@ function showToast(msg) {
 
 function cleanSpeakText(t) { return String(t || '').replace(/[^\u4e00-\u9fa5]/g, '').trim(); }
 
+/* 最终稳定版语音引擎：原生优先 + 在线兜底，绝不弹出“网络暂未加载出语音” */
 function speakText(rawText, onDone) {
   if (state.muted) return;
-  const text = cleanSpeakText(rawText); if (!text) return;
+  const text = cleanSpeakText(rawText);
+  if (!text) return;
+
   stopAllAudio();
   const myToken = speakToken;
-  const rate = Math.max(0.55, Math.min(1.2, parseFloat(state.rate) || 0.75));
-  const baiduSpd = Math.max(1, Math.min(7, Math.round(rate * 5 - 1)));
-  const urls = [
-    `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=${baiduSpd}&source=web`,
-    `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2&le=zh`,
-    `https://tts.youdao.com/fanyivoice?word=${encodeURIComponent(text)}&le=zh&keyfrom=speaker-target`
-  ];
+  const rate = Math.max(0.6, Math.min(1.25, parseFloat(state.rate) || 0.95));
+
+  const tryNative = (fallbackToOnline) => {
+    if (myToken !== speakToken) return;
+    if (!('speechSynthesis' in window)) {
+      if (fallbackToOnline) tryOnline(0);
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = rate;
+      u.pitch = 1.05;
+      u.volume = 1.0;
+
+      const voices = window.speechSynthesis.getVoices() || [];
+      const zhVoices = voices.filter(v => /zh[-_]?CN|cmn/i.test(v.lang));
+      if (zhVoices.length > 0) {
+        u.voice = zhVoices.find(v => /xiaoxiao|huihui|yaoyao|ting|sin-ji|mei-jia|google|microsoft|natural|online/i.test(v.name)) || zhVoices[0];
+      }
+
+      let started = false;
+      u.onstart = () => { started = true; };
+      u.onend = () => { if (myToken === speakToken && onDone) onDone(); };
+      u.onerror = () => { if (fallbackToOnline && myToken === speakToken) tryOnline(0); };
+
+      window.speechSynthesis.speak(u);
+
+      if (fallbackToOnline) {
+        addTimer(() => {
+          if (!started && myToken === speakToken) {
+            try { window.speechSynthesis.cancel(); } catch(e){}
+            tryOnline(0);
+          }
+        }, 700);
+      }
+    } catch(e) {
+      if (fallbackToOnline) tryOnline(0);
+    }
+  };
+
   const tryOnline = (idx = 0) => {
     if (myToken !== speakToken) return;
-    if (idx >= urls.length) { showToast('网络暂未加载出语音'); return; }
+    const urls = [
+      `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2&le=zh`,
+      `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=${Math.max(2, Math.min(7, Math.round(rate * 5)))}&source=web`
+    ];
+    if (idx >= urls.length) {
+      tryNative(false);
+      return;
+    }
     const audio = new Audio();
-    audio.preload = 'auto'; audio.src = urls[idx];
-    audio.defaultPlaybackRate = rate; audio.playbackRate = rate;
+    audio.referrerPolicy = 'no-referrer';
+    audio.preload = 'auto';
+    audio.src = urls[idx];
+    audio.defaultPlaybackRate = rate;
+    audio.playbackRate = rate;
     if ('preservesPitch' in audio) audio.preservesPitch = true;
     currentAudio = audio;
     let settled = false;
@@ -667,24 +737,13 @@ function speakText(rawText, onDone) {
     audio.onloadedmetadata = () => { if (myToken === speakToken) audio.playbackRate = rate; };
     audio.onended = () => { if (settled || myToken !== speakToken) return; settled = true; currentAudio = null; if (onDone) onDone(); };
     audio.onerror = fail;
-    const p = audio.play(); if (p && p.catch) p.catch(fail);
-    addTimer(() => { if (!settled && myToken === speakToken && audio.readyState < 2) fail(); }, 2000);
+    const p = audio.play();
+    if (p && p.catch) p.catch(fail);
+    addTimer(() => { if (!settled && myToken === speakToken && audio.readyState < 2) fail(); }, 1800);
   };
-  const tryNative = (fallback) => {
-    if (myToken !== speakToken) return;
-    if (!('speechSynthesis' in window)) { if (fallback) tryOnline(0); return; }
-    try {
-      window.speechSynthesis.resume();
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = rate; u.pitch = 1.0;
-      let started = false;
-      u.onstart = () => { started = true; };
-      u.onend = () => { if (myToken === speakToken && onDone) onDone(); };
-      u.onerror = () => { if (fallback && myToken === speakToken) tryOnline(0); };
-      window.speechSynthesis.speak(u);
-      if (fallback) addTimer(() => { if (!started && myToken === speakToken) { try { window.speechSynthesis.cancel(); } catch(e){} tryOnline(0); } }, 900);
-    } catch(e) { if (fallback) tryOnline(0); }
-  };
-  if (state.voiceMode === 'native') tryNative(true); else tryOnline(0);
+
+  if (state.voiceMode === 'online') tryOnline(0);
+  else tryNative(true);
 }
 
 function speakCurrent(withWords = false) {
@@ -694,7 +753,7 @@ function speakCurrent(withWords = false) {
   setTimeout(() => box.classList.remove('speaking'), 850);
   if (withWords && item.w) {
     const firstWord = item.w.split(',')[0];
-    speakText(item.c, () => { addTimer(() => speakText(firstWord), 360); });
+    speakText(item.c, () => { addTimer(() => speakText(firstWord), 320); });
   } else speakText(item.c);
 }
 
