@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小字库 · 识字成长墙</title>
+<style>
+  :root {
+    --bg: #fdf8ef; --card: #ffffff; --primary: #2e8b57; --primary-light: #e6f4ec;
+    --accent: #f59e0b; --danger: #ef4444; --text: #2c3e50; --muted: #7f8c8d;
+    --gray-bg: #e5e7eb; --gray-text: #9ca3af; --border: #efe6d5; --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+  .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+  
+  /* Header */
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+  .brand-title { font-weight: 800; font-size: 16px; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .header-btns { display: flex; align-items: center; gap: 6px; }
+  .pill-btn { border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 6px 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .pill-btn.gold { background: #fef3c7; border-color: #fde68a; color: #b45309; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+  /* Progress Card */
+  .progress-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+  .progress-bar { height: 10px; background: #eee6d8; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #34d399, #2e8b57); width: 0%; transition: width 0.4s; }
+  .target-tag { background: var(--primary-light); color: var(--primary); padding: 2px 8px; border-radius: 99px; font-weight: 700; cursor: pointer; font-size: 12px; }
+
+  /* Cards & Buttons */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+  .btn { border: none; border-radius: 14px; padding: 12px 18px; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.1s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-danger { background: #fee2e2; color: #dc2626; }
+  .btn-soft { background: #f3ede2; color: var(--text); }
+  .btn-gold { background: var(--accent); color: #fff; }
+  .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+
+  /* Study Area */
+  .study-card { text-align: center; padding: 24px 16px; position: relative; }
+  .pinyin { font-size: 24px; color: var(--primary); font-weight: 700; min-height: 32px; margin-bottom: 4px; }
+  .big-char { font-size: 96px; font-weight: 800; line-height: 1.1; margin: 8px 0; cursor: pointer; display: inline-block; padding: 8px 24px; border-radius: 24px; background: #faf5eb; border: 2px dashed #e5dac5; transition: all 0.2s; }
+  .big-char.speaking { border-color: var(--primary); background: var(--primary-light); transform: scale(1.04); }
+  .words-box { font-size: 18px; color: #475569; margin: 12px 0 18px; min-height: 28px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .word-chip { background: #f8f5f0; border: 1px solid var(--border); padding: 4px 12px; border-radius: 99px; cursor: pointer; font-weight: 600; }
+  .word-chip:active { background: var(--primary-light); }
+  .study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .status-badge { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 99px; background: #f3ede2; color: var(--muted); margin-bottom: 6px; }
+
+  /* Wall */
+  .wall-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 8px; }
+  .tile { aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; user-select: none; }
+  .tile.learning { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+  .tile.mastered { background: var(--gray-bg); border-color: #d1d5db; color: var(--gray-text); }
+  .tile.wrong::after { content: ''; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+
+  /* Games */
+  .game-tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
+  .game-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .bubble-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 16px 0; }
+  .bubble { width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffffff, #dbeafe); border: 2px solid #93c5fd; font-size: 32px; font-weight: 800; color: #1e40af; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 12px rgba(59,130,246,0.18); transition: transform 0.15s; }
+  .bubble:active { transform: scale(0.85); }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .match-item { padding: 14px; border-radius: 14px; border: 2px solid var(--border); background: #fff; font-size: 20px; font-weight: 700; text-align: center; cursor: pointer; }
+  .match-item.selected { border-color: var(--primary); background: var(--primary-light); }
+  .match-item.done { opacity: 0.35; pointer-events: none; background: var(--gray-bg); }
+
+  /* Bottom Nav */
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 50; }
+  .nav-item { flex: 1; text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 600; }
+  .nav-item .ico { font-size: 20px; }
+  .nav-item.active { color: var(--primary); }
+
+  /* Modal & Toast */
+  .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .modal-mask.show { display: flex; }
+  .modal { background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 12px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  textarea, input[type="text"], input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid #d6cbb8; border-radius: 12px; font-size: 14px; font-family: inherit; }
+  .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: rgba(44,62,80,0.92); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+  .trophy-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 8px; }
+  .trophy-row.unlocked { background: #fefce8; border-color: #fde047; }
+  .shop-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <div class="logo">字</div>
+      <div>
+        <div class="brand-title">小字库 · 识字成长墙</div>
+        <div class="brand-sub" id="ruleTip">认对 3 次彻底变灰</div>
+      </div>
+    </div>
+    <div class="header-btns">
+      <button class="pill-btn gold" onclick="openModal('trophyModal')">🪙 <span id="coinCount">0</span></button>
+      <button class="pill-btn" onclick="openModal('trophyModal')">🏆 <span id="trophyCount">0</span></button>
+      <button class="icon-btn" id="soundToggle" onclick="toggleMute()">🔊</button>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-card">
+    <div class="progress-row">
+      <div>● 已掌握(灰) <strong id="masteredCount">0</strong> / <span class="target-tag" onclick="toggleTarget()">目标 <span id="targetCount">1200</span> 字 ⇄</span></div>
+      <div>字库 <strong id="totalCount">0</strong> · 错题 <strong id="wrongCount" style="color:var(--danger)">0</strong></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- Tab: Study -->
+  <div id="tab-study">
+    <div class="card study-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:700;font-size:14px;">📖 今日识字任务 <span id="taskIndex">1</span>/<span id="taskTotal">20</span></span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-soft btn-sm" onclick="togglePinyin()"><span id="pyBtnText">隐藏拼音</span></button>
+          <button class="btn btn-soft btn-sm" onclick="initDailyTask()">🔄 换一组</button>
+        </div>
+      </div>
+      <div id="studyContent">
+        <div class="status-badge" id="charStatus">新字</div>
+        <div class="pinyin" id="charPinyin">fēng</div>
+        <div class="big-char" id="charDisplay" onclick="speakCurrent(true)">风</div>
+        <div style="margin-bottom:8px;">
+          <button class="btn btn-soft btn-sm" onclick="speakCurrent(true)">🔊 慢速读一读</button>
+        </div>
+        <div class="words-box" id="charWords"></div>
+        <div class="study-actions">
+          <button class="btn btn-danger" onclick="markAnswer(false)">😅 不认识 (入错题)</button>
+          <button class="btn btn-primary" onclick="markAnswer(true)">😊 认识了 (+5金币)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Wall -->
+  <div id="tab-wall" class="hidden">
+    <div class="card">
+      <div class="wall-tools">
+        <button class="btn btn-sm btn-soft" id="filterAll" onclick="setWallFilter('all')">全部</button>
+        <button class="btn btn-sm btn-soft" id="filterNew" onclick="setWallFilter('new')">未掌握</button>
+        <button class="btn btn-sm btn-soft" id="filterLearn" onclick="setWallFilter('learning')">认识中</button>
+        <button class="btn btn-sm btn-soft" id="filterMaster" onclick="setWallFilter('mastered')">已变灰</button>
+        <button class="btn btn-sm btn-gold" id="quickModeBtn" onclick="toggleQuickGray()">⚡ 快速点灰: 关</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">点汉字听发音；开启「快速点灰」后，点击即可直接标记已掌握。</div>
+      <div class="wall-grid" id="wallGrid"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Wrong -->
+  <div id="tab-wrong" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-weight:800;font-size:16px;">📕 错题本 (<span id="wrongListCount">0</span>)</div>
+        <button class="btn btn-primary btn-sm" onclick="reviewWrongInStudy()">🎯 专项复习</button>
+      </div>
+      <div class="wall-grid" id="wrongGrid"></div>
+      <div id="wrongEmpty" style="text-align:center;color:var(--muted);padding:24px;display:none;">太棒了，目前没有错题！</div>
+    </div>
+  </div>
+
+  <!-- Tab: Games -->
+  <div id="tab-game" class="hidden">
+    <div class="card">
+      <div class="game-tabs">
+        <button class="btn btn-sm btn-primary" onclick="startGame('pinyin')">拼音小测试</button>
+        <button class="btn btn-sm btn-soft" onclick="startGame('bubble')">听音戳泡泡</button>
+        <button class="btn btn-sm btn-soft" onclick="startGame('match')">汉字连连看</button>
+      </div>
+      <div id="gameArea" style="text-align:center;padding:10px 0;"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Import -->
+  <div id="tab-import" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">➕ 批量导入新字（自动去重）</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:-6px;">把《小学常用1500字》或绘本文字直接粘贴到下面，点击导入，系统会自动拆成单字、过滤标点和重复字并加入字库。</p>
+      <textarea id="importText" rows="7" placeholder="在这里粘贴汉字，比如：日月水火山石田土..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="batchImport()">📥 一键去重入库</button>
+        <button class="btn btn-soft" onclick="document.getElementById('importText').value=''">清空</button>
+      </div>
+      <div id="importResult" style="margin-top:10px;font-size:13px;color:var(--primary);font-weight:600;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="nav">
+  <div class="nav-item active" data-tab="study" onclick="switchTab('study')"><span class="ico">📖</span>今日学</div>
+  <div class="nav-item" data-tab="wall" onclick="switchTab('wall')"><span class="ico">🧱</span>识字墙</div>
+  <div class="nav-item" data-tab="wrong" onclick="switchTab('wrong')"><span class="ico">📕</span>错题库</div>
+  <div class="nav-item" data-tab="game" onclick="switchTab('game')"><span class="ico">🎮</span>趣味游戏</div>
+  <div class="nav-item" data-tab="import" onclick="switchTab('import')"><span class="ico">➕</span>录新字</div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-mask" id="settingsModal">
+  <div class="modal">
+    <h3><span>⚙️ 设置与同步</span><button class="icon-btn" onclick="closeModal('settingsModal')">✕</button></h3>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:13px;font-weight:700;">🔊 朗读语速：<span id="rateVal">0.75</span>x</label>
+      <input type="range" id="rateSlider" min="0.5" max="1.2" step="0.05" value="0.75" style="width:100%;margin-top:6px;" oninput="updateRate(this.value)">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:13px;font-weight:700;">每日学习字数</label>
+      <input type="number" id="dailyInput" min="5" max="60" value="20" style="margin-top:6px;" onchange="updateDailySize(this.value)">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:13px;font-weight:700;">变灰规则</label>
+      <select id="ruleSelect" style="width:100%;padding:10px;border-radius:12px;border:1px solid #d6cbb8;margin-top:6px;" onchange="updateRule(this.value)">
+        <option value="3">防遗忘：累计认对 3 次变灰（推荐）</option>
+        <option value="1">快速模式：认对 1 次立即变灰</option>
+      </select>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+    <div style="font-size:13px;font-weight:700;margin-bottom:6px;">📲 跨设备进度同步（进度码）</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button class="btn btn-soft btn-sm" style="flex:1;" onclick="exportProgress()">复制进度码</button>
+      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="importProgress()">导入进度码</button>
+    </div>
+    <textarea id="syncBox" rows="2" placeholder="换设备时，在这里粘贴进度码后点导入"></textarea>
+    <div style="margin-top:14px;text-align:right;">
+      <button class="btn btn-danger btn-sm" onclick="resetAll()">清空进度重置</button>
+    </div>
+  </div>
+</div>
+
+<!-- Trophy & Shop Modal -->
+<div class="modal-mask" id="trophyModal">
+  <div class="modal">
+    <h3><span>🏆 荣誉奖杯与兑换屋</span><button class="icon-btn" onclick="closeModal('trophyModal')">✕</button></h3>
+    <div style="font-size:14px;font-weight:700;margin-bottom:8px;">我的奖杯</div>
+    <div id="trophyList"></div>
+    <div style="font-size:14px;font-weight:700;margin:14px 0 8px;">🎁 亲子兑换商店（当前 <span id="shopCoins">0</span> 金币）</div>
+    <div id="shopList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED_DATA = [
+  ['一','yī','一个,一天'],['二','èr','二月,十二'],['三','sān','三个,三天'],['四','sì','四季,四个'],['五','wǔ','五月,五个'],
+  ['六','liù','六月,六个'],['七','qī','七天,七个'],['八','bā','八月,八个'],['九','jiǔ','九月,九个'],['十','shí','十个,十月'],
+  ['口','kǒu','人口,开口'],['耳','ěr','耳朵,木耳'],['目','mù','目光,题目'],['手','shǒu','小手,拍手'],['足','zú','手足,足球'],
+  ['站','zhàn','站立,车站'],['坐','zuò','坐下,请坐'],['日','rì','日出,生日'],['月','yuè','月亮,五月'],['水','shuǐ','喝水,河水'],
+  ['火','huǒ','大火,火车'],['山','shān','高山,大山'],['石','shí','石头,石子'],['田','tián','田地,种田'],['禾','hé','禾苗,禾田'],
+  ['对','duì','不对,对面'],['云','yún','白云,乌云'],['雨','yǔ','下雨,雨水'],['风','fēng','大风,吹风'],['花','huā','花朵,开花'],
+  ['鸟','niǎo','小鸟,飞鸟'],['虫','chóng','虫子,小虫'],['爸','bà','爸爸,老爸'],['妈','mā','妈妈,爸妈'],['马','mǎ','小马,骑马'],
+  ['土','tǔ','土地,泥土'],['不','bù','不是,不行'],['画','huà','画画,图画'],['打','dǎ','打球,打开'],['棋','qí','下棋,象棋'],
+  ['鸡','jī','小鸡,公鸡'],['字','zì','汉字,写字'],['词','cí','词语,组词'],['语','yǔ','语文,语言'],['句','jù','句子,造句'],
+  ['子','zǐ','儿子,瓜子'],['桌','zhuō','桌子,书桌'],['纸','zhǐ','白纸,折纸'],['文','wén','文字,作文'],['数','shù','数学,数字'],
+  ['学','xué','上学,学习'],['音','yīn','音乐,声音'],['乐','lè','快乐,欢乐'],['妹','mèi','妹妹,姐妹'],['奶','nǎi','奶奶,牛奶'],
+  ['白','bái','白色,白云'],['皮','pí','皮球,瓜皮'],['小','xiǎo','大小,小心'],['桥','qiáo','小桥,大桥'],['台','tái','阳台,台灯'],
+  ['雪','xuě','下雪,雪花'],['儿','ér','女儿,儿童'],['草','cǎo','小草,青草'],['家','jiā','回家,大家'],['是','shì','是的,不是'],
+  ['车','chē','汽车,小车'],['羊','yáng','小羊,山羊'],['走','zǒu','走路,快走'],['也','yě','也是,也有'],['秋','qiū','秋天,秋风'],
+  ['气','qì','天气,空气'],['了','le','好了,走了'],['树','shù','大树,树叶'],['叶','yè','叶子,红叶'],['片','piàn','一片,卡片'],
+  ['大','dà','大人,大风'],['飞','fēi','飞鸟,飞机'],['会','huì','开会,不会'],['个','gè','一个,两个'],['的','de','我的,你的'],
+  ['船','chuán','小船,轮船'],['两','liǎng','两个,两天'],['头','tóu','头发,抬头'],['在','zài','在家,正在'],['里','lǐ','里面,手里'],
+  ['看','kàn','看见,看书'],['见','jiàn','再见,听见'],['闪','shǎn','闪光,闪电'],['星','xīng','星星,星期'],['蓝','lán','蓝天,蓝色'],
+  ['天','tiān','今天,白天'],['只','zhī','一只,几只'],['江','jiāng','大江,江水'],['南','nán','南方,南瓜'],['可','kě','可以,可是'],
+  ['采','cǎi','采花,采摘'],['莲','lián','莲花,莲子'],['鱼','yú','小鱼,金鱼'],['东','dōng','东方,东边'],['西','xi','西瓜,西边'],
+  ['北','běi','北方,北京'],['尖','jiān','尖叫,笔尖'],['说','shuō','说话,小说'],['春','chūn','春天,春风'],['青','qīng','青草,青蛙'],
+  ['蛙','wā','青蛙,牛蛙'],['夏','xià','夏天,夏日'],['弯','wān','弯曲,弯弯'],['地','de','慢慢地,土地'],['就','jiù','就是,就来'],
+  ['冬','dōng','冬天,冬雪'],['男','nán','男孩,男生'],['女','nǚ','女孩,女生'],['开','kāi','开门,开心'],['关','guān','关门,关心'],
+  ['正','zhèng','正在,立正'],['反','fǎn','相反,反正'],['远','yuǎn','远方,好远'],['近','jìn','很近,近处'],['有','yǒu','没有,有用']
+];
+
+const TROPHIES = [
+  { id: 1, name: '初出茅庐', desc: '掌握 10 个字', target: 10, icon: '🥉' },
+  { id: 2, name: '识字小达人', desc: '掌握 50 个字', target: 50, icon: '🥈' },
+  { id: 3, name: '百字小明星', desc: '掌握 100 个字', target: 100, icon: '🥇' },
+  { id: 4, name: '绘本探索家', desc: '掌握 300 个字', target: 300, icon: '🎖️' },
+  { id: 5, name: '阅读小超人', desc: '掌握 600 个字', target: 600, icon: '🏆' },
+  { id: 6, name: '千字小博士', desc: '掌握 1000 个字', target: 1000, icon: '👑' },
+  { id: 7, name: '一年级王者', desc: '掌握 1500 个字', target: 1500, icon: '🚀' }
+];
+
+const SHOP_ITEMS = [
+  { id: 's1', name: '一张小贴纸', cost: 20, icon: '⭐' },
+  { id: 's2', name: '多听一个睡前故事', cost: 50, icon: '📚' },
+  { id: 's3', name: '自选健康小零食', cost: 80, icon: '🍓' },
+  { id: 's4', name: '周末公园多玩30分钟', cost: 120, icon: '🎡' }
+];
+
+let state = {
+  chars: [],
+  coins: 0,
+  target: 1200,
+  dailySize: 20,
+  masterRule: 3,
+  rate: 0.75,
+  muted: false,
+  showPinyin: true,
+  wallFilter: 'all',
+  quickGray: false
+};
+
+let dailyQueue = [];
+let dailyIdx = 0;
+let currentGame = 'pinyin';
+let matchFirst = null;
+
+function init() {
+  const saved = localStorage.getItem('xzk_state_v2');
+  if (saved) {
+    try { state = Object.assign(state, JSON.parse(saved)); } catch(e){}
+  }
+  if (!state.chars || state.chars.length === 0) {
+    state.chars = SEED_DATA.map(([c, p, w]) => ({ c, p, w, ok: 0, wrong: false }));
+  }
+  document.getElementById('rateSlider').value = state.rate;
+  document.getElementById('rateVal').textContent = state.rate;
+  document.getElementById('dailyInput').value = state.dailySize;
+  document.getElementById('ruleSelect').value = String(state.masterRule);
+  document.getElementById('soundToggle').textContent = state.muted ? '🔇' : '🔊';
+  initDailyTask();
+  updateUI();
+}
+
+function save() {
+  localStorage.setItem('xzk_state_v2', JSON.stringify(state));
+  updateUI();
+}
+
+function getMasteredCount() {
+  return state.chars.filter(x => x.ok >= state.masterRule).length;
+}
+
+function updateUI() {
+  const mastered = getMasteredCount();
+  const wrong = state.chars.filter(x => x.wrong).length;
+  document.getElementById('masteredCount').textContent = mastered;
+  document.getElementById('targetCount').textContent = state.target;
+  document.getElementById('totalCount').textContent = state.chars.length;
+  document.getElementById('wrongCount').textContent = wrong;
+  document.getElementById('coinCount').textContent = state.coins;
+  document.getElementById('shopCoins').textContent = state.coins;
+  document.getElementById('trophyCount').textContent = TROPHIES.filter(t => mastered >= t.target).length;
+  document.getElementById('ruleTip').textContent = state.masterRule === 1 ? '认对 1 次立即变灰' : '累计认对 3 次彻底变灰';
+  const pct = Math.min(100, Math.round(mastered / state.target * 100));
+  document.getElementById('progressFill').style.width = pct + '%';
+  renderWall();
+  renderWrong();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+/* 三引擎慢速语音 */
+let audioCtx = null;
+function playDing(freq = 660, dur = 0.14) {
+  if (state.muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch(e){}
+}
+
+function speakText(text, onDone) {
+  if (state.muted) return;
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+  const rate = state.rate || 0.75;
+  
+  // 引擎1: 浏览器原生 TTS
+  const tryNative = () => {
+    if (!('speechSynthesis' in window)) { tryOnline(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = rate; u.pitch = 1.05;
+    let done = false;
+    u.onend = () => { done = true; if (onDone) onDone(); };
+    u.onerror = () => { if (!done) tryOnline(); };
+    window.speechSynthesis.speak(u);
+    setTimeout(() => { if (!done && window.speechSynthesis.speaking === false) tryOnline(); }, 1000);
+  };
+
+  // 引擎2: 在线百度/有道语音兜底
+  const tryOnline = () => {
+    const a = new Audio(`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&le=zh`);
+    a.playbackRate = rate;
+    a.onended = () => { if (onDone) onDone(); };
+    a.onerror = () => {
+      const a2 = new Audio(`https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=${Math.max(1, Math.round(rate * 4))}&source=web`);
+      a2.play().catch(() => {});
+    };
+    a.play().catch(() => a.onerror());
+  };
+  tryNative();
+}
+
+function speakCurrent(withWords = false) {
+  const item = dailyQueue[dailyIdx];
+  if (!item) return;
+  const box = document.getElementById('charDisplay');
+  box.classList.add('speaking');
+  setTimeout(() => box.classList.remove('speaking'), 600);
+  if (withWords && item.w) {
+    const firstWord = item.w.split(',')[0];
+    speakText(item.c, () => setTimeout(() => speakText(firstWord), 350));
+  } else {
+    speakText(item.c);
+  }
+}
+
+/* Study */
+function initDailyTask(onlyWrong = false) {
+  let pool = onlyWrong ? state.chars.filter(x => x.wrong) : state.chars.filter(x => x.ok < state.masterRule);
+  if (pool.length === 0) pool = [...state.chars];
+  const wrongs = pool.filter(x => x.wrong);
+  const others = pool.filter(x => !x.wrong).sort(() => Math.random() - 0.5);
+  dailyQueue = [...wrongs, ...others].slice(0, state.dailySize);
+  dailyIdx = 0;
+  renderStudy();
+}
+
+function renderStudy() {
+  const item = dailyQueue[dailyIdx];
+  document.getElementById('taskIndex').textContent = Math.min(dailyIdx + 1, dailyQueue.length);
+  document.getElementById('taskTotal').textContent = dailyQueue.length;
+  if (!item) return;
+  document.getElementById('charDisplay').textContent = item.c;
+  document.getElementById('charPinyin').textContent = state.showPinyin ? (item.p || '点击朗读') : '••••';
+  document.getElementById('charStatus').textContent = item.wrong ? '错题优先' : (item.ok > 0 ? `认识中 (${item.ok}/${state.masterRule})` : '新字');
+  const wb = document.getElementById('charWords');
+  wb.innerHTML = '';
+  if (item.w) {
+    item.w.split(',').forEach(w => {
+      const chip = document.createElement('span');
+      chip.className = 'word-chip';
+      chip.textContent = w;
+      chip.onclick = () => speakText(w);
+      wb.appendChild(chip);
+    });
+  }
+}
+
+function markAnswer(isOk) {
+  const item = dailyQueue[dailyIdx];
+  if (!item) return;
+  if (isOk) {
+    item.ok++;
+    item.wrong = false;
+    state.coins += 5;
+    playDing(780, 0.15);
+    showToast(item.ok >= state.masterRule ? `太棒了！「${item.c}」已变灰掌握 +5金币` : `答对了！+5金币`);
+  } else {
+    item.wrong = true;
+    playDing(260, 0.2);
+    showToast(`「${item.c}」已加入错题本`);
+    speakCurrent(true);
+  }
+  save();
+  if (dailyIdx < dailyQueue.length - 1) {
+    dailyIdx++;
+    renderStudy();
+  } else {
+    showToast('🎉 今日任务完成啦！奖励 20 金币');
+    state.coins += 20;
+    save();
+    initDailyTask();
+  }
+}
+
+function togglePinyin() {
+  state.showPinyin = !state.showPinyin;
+  document.getElementById('pyBtnText').textContent = state.showPinyin ? '隐藏拼音' : '显示拼音';
+  renderStudy();
+}
+
+/* Wall */
+function setWallFilter(f) { state.wallFilter = f; renderWall(); }
+function toggleQuickGray() {
+  state.quickGray = !state.quickGray;
+  document.getElementById('quickModeBtn').textContent = `⚡ 快速点灰: ${state.quickGray ? '开' : '关'}`;
+  showToast(state.quickGray ? '点击汉字即可直接变灰掌握' : '已切换为点击发音模式');
+}
+function renderWall() {
+  const grid = document.getElementById('wallGrid');
+  if (!grid) return;
+  let list = state.chars;
+  if (state.wallFilter === 'new') list = list.filter(x => x.ok === 0);
+  if (state.wallFilter === 'learning') list = list.filter(x => x.ok > 0 && x.ok < state.masterRule);
+  if (state.wallFilter === 'mastered') list = list.filter(x => x.ok >= state.masterRule);
+  grid.innerHTML = '';
+  list.slice(0, 400).forEach(x => {
+    const d = document.createElement('div');
+    d.className = 'tile' + (x.ok >= state.masterRule ? ' mastered' : (x.ok > 0 ? ' learning' : '')) + (x.wrong ? ' wrong' : '');
+    d.textContent = x.c;
+    d.onclick = () => {
+      if (state.quickGray) {
+        x.ok = x.ok >= state.masterRule ? 0 : state.masterRule;
+        x.wrong = false;
+        playDing(x.ok >= state.masterRule ? 700 : 380, 0.08);
+        save();
+      } else {
+        speakText(x.c);
+        showToast(`${x.c} ${x.p || ''} ${x.w ? '· ' + x.w : ''}`);
+      }
+    };
+    grid.appendChild(d);
+  });
+}
+
+/* Wrong */
+function renderWrong() {
+  const wrongs = state.chars.filter(x => x.wrong);
+  document.getElementById('wrongListCount').textContent = wrongs.length;
+  const grid = document.getElementById('wrongGrid');
+  const empty = document.getElementById('wrongEmpty');
+  grid.innerHTML = '';
+  empty.style.display = wrongs.length ? 'none' : 'block';
+  wrongs.forEach(x => {
+    const d = document.createElement('div');
+    d.className = 'tile wrong';
+    d.textContent = x.c;
+    d.onclick = () => speakText(x.c);
+    grid.appendChild(d);
+  });
+}
+function reviewWrongInStudy() {
+  if (!state.chars.some(x => x.wrong)) return showToast('目前没有错题哦');
+  initDailyTask(true);
+  switchTab('study');
+}
+
+/* Games */
+function startGame(type) {
+  currentGame = type;
+  const area = document.getElementById('gameArea');
+  if (state.chars.length < 4) { area.innerHTML = '字库至少需要4个字'; return; }
+  if (type === 'pinyin') {
+    const pool = state.chars.filter(x => x.p);
+    const target = pool[Math.floor(Math.random() * pool.length)] || state.chars[0];
+    const opts = [target];
+    while (opts.length < 4) {
+      const r = pool[Math.floor(Math.random() * pool.length)];
+      if (r && !opts.some(o => o.p === r.p)) opts.push(r);
+    }
+    opts.sort(() => Math.random() - 0.5);
+    area.innerHTML = `<div style="font-size:14px;color:var(--muted);">选出正确的拼音</div>
+      <div class="big-char" onclick="speakText('${target.c}')">${target.c}</div>
+      <div class="game-opt-grid">${opts.map(o => `<button class="btn btn-soft" onclick="checkGameAns('${o.c}','${target.c}')">${o.p}</button>`).join('')}</div>`;
+    speakText(target.c);
+  } else if (type === 'bubble') {
+    const opts = [...state.chars].sort(() => Math.random() - 0.5).slice(0, 6);
+    const target = opts[Math.floor(Math.random() * opts.length)];
+    area.innerHTML = `<div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="speakText('${target.c}')">🔊 再听一次</button></div>
+      <div class="bubble-wrap">${opts.map(o => `<div class="bubble" onclick="checkGameAns('${o.c}','${target.c}')">${o.c}</div>`).join('')}</div>`;
+    speakText(target.c);
+  } else {
+    const pool = state.chars.filter(x => x.p).sort(() => Math.random() - 0.5).slice(0, 4);
+    const right = [...pool].sort(() => Math.random() - 0.5);
+    matchFirst = null;
+    area.innerHTML = `<div style="font-size:13px;color:var(--muted);margin-bottom:8px;">把汉字和它的拼音连起来</div>
+      <div class="match-grid">
+        <div>${pool.map(x => `<div class="match-item" data-id="${x.c}" data-side="l" onclick="pickMatch(this)">${x.c}</div>`).join('')}</div>
+        <div>${right.map(x => `<div class="match-item" data-id="${x.c}" data-side="r" onclick="pickMatch(this)">${x.p}</div>`).join('')}</div>
+      </div>`;
+  }
+}
+
+function checkGameAns(pick, ans) {
+  if (pick === ans) {
+    state.coins += 3; playDing(820, 0.14); showToast('答对了！+3金币'); save();
+    setTimeout(() => startGame(currentGame), 500);
+  } else {
+    playDing(240, 0.2); showToast('再试一次哦~');
+  }
+}
+
+function pickMatch(el) {
+  if (!matchFirst) { matchFirst = el; el.classList.add('selected'); return; }
+  if (matchFirst.dataset.side === el.dataset.side) {
+    matchFirst.classList.remove('selected'); matchFirst = el; el.classList.add('selected'); return;
+  }
+  if (matchFirst.dataset.id === el.dataset.id) {
+    matchFirst.classList.add('done'); el.classList.add('done'); matchFirst.classList.remove('selected');
+    playDing(800, 0.12); state.coins += 2; save(); matchFirst = null;
+    if (!document.querySelector('.match-item:not(.done)')) {
+      showToast('🎉 连连看通关！+10金币'); state.coins += 10; save(); setTimeout(() => startGame('match'), 700);
+    }
+  } else {
+    playDing(240, 0.16); matchFirst.classList.remove('selected'); matchFirst = null; showToast('配对不对哦');
+  }
+}
+
+/* Batch Import */
+function batchImport() {
+  const txt = document.getElementById('importText').value || '';
+  const hanzi = txt.match(/[\u4e00-\u9fa5]/g) || [];
+  const exist = new Set(state.chars.map(x => x.c));
+  let added = 0;
+  hanzi.forEach(c => {
+    if (!exist.has(c)) {
+      exist.add(c);
+      state.chars.push({ c, p: '', w: '', ok: 0, wrong: false });
+      added++;
+    }
+  });
+  save();
+  document.getElementById('importResult').textContent = `本次共识别 ${hanzi.length} 个汉字，新增 ${added} 个不重复新字！当前字库共 ${state.chars.length} 字。`;
+  showToast(`成功新增 ${added} 个新字`);
+}
+
+/* Settings & Sync */
+function toggleMute() {
+  state.muted = !state.muted;
+  document.getElementById('soundToggle').textContent = state.muted ? '🔇' : '🔊';
+  save();
+}
+function toggleTarget() { state.target = state.target === 1200 ? 1500 : 1200; save(); }
+function updateRate(v) { state.rate = parseFloat(v); document.getElementById('rateVal').textContent = v; save(); }
+function updateDailySize(v) { state.dailySize = Math.max(5, Math.min(60, parseInt(v) || 20)); save(); initDailyTask(); }
+function updateRule(v) { state.masterRule = parseInt(v); save(); }
+function openSettings() { openModal('settingsModal'); }
+function openModal(id) {
+  if (id === 'trophyModal') renderTrophies();
+  document.getElementById(id).classList.add('show');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function switchTab(name) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === name));
+  ['study','wall','wrong','game','import'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+  if (name === 'game') startGame(currentGame);
+}
+
+function renderTrophies() {
+  const m = getMasteredCount();
+  document.getElementById('trophyList').innerHTML = TROPHIES.map(t => `
+    <div class="trophy-row ${m >= t.target ? 'unlocked' : ''}">
+      <div style="font-size:24px;">${t.icon}</div>
+      <div style="flex:1;"><strong>${t.name}</strong><div style="font-size:12px;color:var(--muted);">${t.desc}</div></div>
+      <div style="font-size:12px;font-weight:700;color:${m >= t.target ? 'var(--primary)' : 'var(--muted)'};">${m >= t.target ? '已获得' : '未解锁'}</div>
+    </div>`).join('');
+  document.getElementById('shopList').innerHTML = SHOP_ITEMS.map(s => `
+    <div class="shop-row">
+      <div>${s.icon} <strong>${s.name}</strong></div>
+      <button class="btn btn-gold btn-sm" onclick="buyReward('${s.name}',${s.cost})">${s.cost} 🪙</button>
+    </div>`).join('');
+}
+function buyReward(name, cost) {
+  if (state.coins < cost) return showToast('金币还不够哦，再多认几个字吧！');
+  state.coins -= cost; save(); renderTrophies(); showToast(`🎉 兑换成功：${name}`);
+}
+
+function exportProgress() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  document.getElementById('syncBox').value = code;
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  showToast('进度码已生成并复制');
+}
+function importProgress() {
+  const code = document.getElementById('syncBox').value.trim();
+  if (!code) return showToast('请先粘贴进度码');
+  try {
+    state = JSON.parse(decodeURIComponent(escape(atob(code))));
+    save(); initDailyTask(); closeModal('settingsModal'); showToast('进度已成功同步！');
+  } catch(e) { showToast('进度码格式有误'); }
+}
+function resetAll() {
+  if (!confirm('确定要清空所有学习进度吗？')) return;
+  localStorage.removeItem('xzk_state_v2'); location.reload();
+}
+
+init();
+</script>
+</body>
+</html>
