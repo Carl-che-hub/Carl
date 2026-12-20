@@ -6,122 +6,252 @@
 <title>小字库 · 识字成长墙</title>
 <style>
   :root {
-    --bg: #fdf8ef; --card: #ffffff; --primary: #2e8b57; --primary-light: #e6f4ec;
-    --accent: #f59e0b; --danger: #ef4444; --text: #2c3e50; --muted: #7f8c8d;
-    --gray-bg: #e5e7eb; --gray-text: #9ca3af; --border: #efe6d5; --radius: 20px;
+    --bg: #fff8ee;
+    --bg-dot: #f3e6d3;
+    --card: #ffffff;
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --primary-soft: #ecfdf5;
+    --accent: #f59e0b;
+    --accent-dark: #d97706;
+    --danger: #f43f5e;
+    --danger-dark: #e11d48;
+    --sky: #3b82f6;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #f1e5d1;
+    --gray-bg: #e2e8f0;
+    --gray-text: #94a3b8;
+    --radius: 26px;
+    --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 88px; overflow-x: hidden; }
-  .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    color: var(--text);
+    padding-bottom: 102px;
+    overflow-x: hidden;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 20px; }
+  #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
 
   /* Header */
-  .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .logo { width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(135deg, #34d399, #2e8b57); color: #fff; font-weight: 800; font-size: 21px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(46,139,87,0.22); }
-  .brand-title { font-weight: 800; font-size: 16px; line-height: 1.2; }
-  .brand-sub { font-size: 11px; color: var(--muted); }
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 16px;
+    background: linear-gradient(145deg, #34d399, #059669);
+    color: #fff; font-weight: 900; font-size: 23px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 5px 0 #047857, 0 8px 18px rgba(16,185,129,0.28);
+  }
+  .brand-title { font-weight: 900; font-size: 17px; letter-spacing: 0.3px; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
   .header-btns { display: flex; align-items: center; gap: 6px; }
-  .pill-btn { border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 6px 11px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px; cursor: pointer; transition: transform 0.18s var(--ease), background 0.18s; }
-  .pill-btn:active { transform: scale(0.92); }
-  .pill-btn.gold { background: #fef3c7; border-color: #fde68a; color: #b45309; }
-  .icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.18s var(--ease); }
-  .icon-btn:active { transform: scale(0.9); }
-
-  /* Progress */
-  .progress-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 15px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
-  .progress-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
-  .progress-bar { height: 10px; background: #eee6d8; border-radius: 99px; overflow: hidden; }
-  .progress-fill { height: 100%; background: linear-gradient(90deg, #34d399, #2e8b57); width: 0%; transition: width 0.6s var(--ease); border-radius: 99px; }
-  .target-tag { background: var(--primary-light); color: var(--primary); padding: 2px 9px; border-radius: 99px; font-weight: 700; cursor: pointer; font-size: 12px; }
-
-  /* Tab Transition */
-  .tab-pane { animation: fadeSlideIn 0.28s var(--ease); }
-  @keyframes fadeSlideIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+  .pill-btn {
+    border: 2px solid var(--border); background: #fff; border-radius: 99px;
+    padding: 6px 11px; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; gap: 4px; cursor: pointer;
+    box-shadow: 0 3px 0 #e7d7bf; transition: transform 0.14s var(--bounce), box-shadow 0.14s;
   }
-  @keyframes cardPop {
-    0% { opacity: 0; transform: scale(0.94) translateY(8px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
+  .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e7d7bf; }
+  .pill-btn.gold { background: #fef3c7; border-color: #fcd34d; color: #b45309; box-shadow: 0 3px 0 #f59e0b; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border);
+    background: #fff; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 #e7d7bf; transition: transform 0.14s var(--bounce);
   }
+  .icon-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 #e7d7bf; }
+
+  /* Progress Card */
+  .progress-card {
+    background: rgba(255,255,255,0.95);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 13px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 5px 0 #efe1cb, 0 10px 24px rgba(180,140,90,0.08);
+  }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 9px; flex-wrap: wrap; gap: 6px; font-weight: 600; }
+  .progress-bar { height: 12px; background: #f3eadc; border-radius: 99px; overflow: hidden; padding: 2px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #6ee7b7, #10b981, #059669); width: 0%; transition: width 0.65s var(--bounce); border-radius: 99px; }
+  .target-tag { background: var(--primary-soft); color: var(--primary-dark); padding: 2px 10px; border-radius: 99px; font-weight: 800; cursor: pointer; font-size: 12px; border: 1px solid #a7f3d0; }
+
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 0 #efe1cb, 0 14px 30px rgba(180,140,90,0.1);
+  }
+
+  .btn {
+    border: none; border-radius: 16px; padding: 13px 18px;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.14s var(--bounce), box-shadow 0.14s;
+    user-select: none;
+  }
+  .btn:active { transform: translateY(3px) scale(0.97); }
+  .btn-primary { background: linear-gradient(180deg, #34d399, #10b981); color: #fff; box-shadow: 0 4px 0 var(--primary-dark); }
+  .btn-primary:active { box-shadow: 0 1px 0 var(--primary-dark); }
+  .btn-danger { background: linear-gradient(180deg, #fb7185, #f43f5e); color: #fff; box-shadow: 0 4px 0 var(--danger-dark); }
+  .btn-danger:active { box-shadow: 0 1px 0 var(--danger-dark); }
+  .btn-gold { background: linear-gradient(180deg, #fcd34d, #f59e0b); color: #78350f; box-shadow: 0 4px 0 var(--accent-dark); }
+  .btn-gold:active { box-shadow: 0 1px 0 var(--accent-dark); }
+  .btn-soft { background: #f8f2e7; color: #475569; border: 1.5px solid #e8dac4; box-shadow: 0 3px 0 #e5d4ba; }
+  .btn-soft:active { box-shadow: 0 1px 0 #e5d4ba; }
+  .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 12px; }
+
+  .tab-pane { animation: fadeUp 0.28s var(--ease); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { 0% { opacity: 0; transform: scale(0.9) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
   @keyframes speakPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46,139,87,0.35); }
-    50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(46,139,87,0); }
+    0%, 100% { transform: scale(1); box-shadow: 0 7px 0 #e6ccb2, 0 0 0 0 rgba(16,185,129,0.4); }
+    50% { transform: scale(1.05); box-shadow: 0 7px 0 #a7f3d0, 0 0 0 16px rgba(16,185,129,0); }
   }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px) rotate(-2deg); }
+    40% { transform: translateX(8px) rotate(2deg); }
+    60% { transform: translateX(-5px) rotate(-1deg); }
+    80% { transform: translateX(5px) rotate(1deg); }
+  }
+  @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-9px); } }
+  @keyframes bubblePop { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.28); opacity: 0.9; } 100% { transform: scale(1.55); opacity: 0; } }
+  .shake { animation: shakeX 0.42s ease; }
 
-  /* Cards & Buttons */
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.035); }
-  .btn { border: none; border-radius: 14px; padding: 12px 18px; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.16s var(--ease), filter 0.16s, background 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; will-change: transform; }
-  .btn:active { transform: scale(0.94); filter: brightness(0.96); }
-  .btn-primary { background: linear-gradient(135deg, #34d399, #2e8b57); color: #fff; box-shadow: 0 4px 12px rgba(46,139,87,0.22); }
-  .btn-danger { background: #fee2e2; color: #dc2626; }
-  .btn-soft { background: #f3ede2; color: var(--text); }
-  .btn-gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #fff; box-shadow: 0 4px 10px rgba(245,158,11,0.22); }
-  .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; box-shadow: none; }
-
-  /* Study Area */
-  .study-card { text-align: center; padding: 24px 16px; position: relative; }
-  .card-swap { animation: cardPop 0.32s var(--ease); }
-  .pinyin { font-size: 24px; color: var(--primary); font-weight: 700; min-height: 32px; margin-bottom: 4px; letter-spacing: 1px; }
-  .big-char { font-size: 98px; font-weight: 800; line-height: 1.08; margin: 10px 0; cursor: pointer; display: inline-block; padding: 10px 28px; border-radius: 26px; background: #faf5eb; border: 2px dashed #e5dac5; transition: border-color 0.25s, background 0.25s, transform 0.2s var(--ease); user-select: none; will-change: transform; }
-  .big-char:active { transform: scale(0.95); }
-  .big-char.speaking { border-color: var(--primary); background: var(--primary-light); animation: speakPulse 0.85s var(--ease); }
-  .words-box { font-size: 18px; color: #475569; margin: 12px 0 18px; min-height: 32px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-  .word-chip { background: #f8f5f0; border: 1px solid var(--border); padding: 6px 14px; border-radius: 99px; cursor: pointer; font-weight: 600; transition: transform 0.16s var(--ease), background 0.2s, border-color 0.2s; user-select: none; }
-  .word-chip:active { transform: scale(0.93); background: var(--primary-light); border-color: var(--primary); }
-  .word-chip.speaking { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
-  .study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-  .status-badge { display: inline-block; font-size: 12px; padding: 3px 11px; border-radius: 99px; background: #f3ede2; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  /* Study Tianzige Card */
+  .study-card { text-align: center; padding: 20px 16px 24px; }
+  .card-swap { animation: popIn 0.32s var(--bounce); }
+  .status-badge { display: inline-block; font-size: 12px; padding: 4px 12px; border-radius: 99px; background: #fef3c7; color: #b45309; margin-bottom: 6px; font-weight: 800; border: 1px solid #fde68a; }
+  .pinyin { font-size: 26px; color: var(--primary-dark); font-weight: 900; min-height: 34px; margin-bottom: 4px; letter-spacing: 1.5px; }
+  .big-char {
+    width: 158px; height: 158px; margin: 10px auto 14px;
+    font-size: 98px; font-weight: 900; line-height: 152px; text-align: center;
+    cursor: pointer; border-radius: 28px;
+    background-color: #fffcf5;
+    background-image:
+      linear-gradient(to right, rgba(239,68,68,0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(239,68,68,0.16) 1px, transparent 1px);
+    background-size: 50% 50%;
+    background-position: center center;
+    border: 3px solid #f59e0b;
+    box-shadow: 0 7px 0 #e6ccb2, 0 12px 24px rgba(245,158,11,0.14);
+    user-select: none;
+    transition: transform 0.16s var(--bounce), border-color 0.2s;
+  }
+  .big-char:active { transform: scale(0.94); }
+  .big-char.speaking { border-color: var(--primary); background-color: var(--primary-soft); animation: speakPulse 0.85s var(--ease); }
+  .words-box { font-size: 18px; color: #334155; margin: 12px 0 18px; min-height: 36px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  .word-chip {
+    background: #f1f5f9; border: 2px solid #e2e8f0; padding: 6px 16px;
+    border-radius: 99px; cursor: pointer; font-weight: 800; color: #334155;
+    box-shadow: 0 3px 0 #cbd5e1; transition: transform 0.14s var(--bounce), background 0.2s;
+  }
+  .word-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+  .word-chip.speaking { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+  .study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .next-wrap { margin-top: 12px; }
 
   /* Wall */
+  .wall-search { width: 100%; padding: 10px 14px; border-radius: 14px; border: 2px solid #e7dac6; background: #fffcf7; font-size: 14px; margin-bottom: 10px; outline: none; }
   .wall-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
-  .wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 8px; }
-  .tile { aspect-ratio: 1; border-radius: 13px; border: 1px solid var(--border); background: #fff; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; user-select: none; transition: transform 0.16s var(--ease), background 0.22s, color 0.22s, border-color 0.22s; will-change: transform; }
-  .tile:active { transform: scale(0.88); }
-  .tile.learning { background: #fef9c3; border-color: #fde047; color: #854d0e; }
-  .tile.mastered { background: var(--gray-bg); border-color: #d1d5db; color: var(--gray-text); }
-  .tile.wrong::after { content: ''; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+  .wall-tools .btn-active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); box-shadow: 0 3px 0 #a7f3d0; }
+  .wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 9px; }
+  .tile {
+    aspect-ratio: 1; border-radius: 15px; border: 2px solid var(--border);
+    background: #fff; font-size: 25px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; user-select: none;
+    box-shadow: 0 3px 0 #efe1cb;
+    transition: transform 0.14s var(--bounce), background 0.2s, color 0.2s;
+  }
+  .tile:active { transform: scale(0.86); }
+  .tile.learning { background: #fef9c3; border-color: #fde047; color: #854d0e; box-shadow: 0 3px 0 #facc15; }
+  .tile.mastered { background: var(--gray-bg); border-color: #cbd5e1; color: var(--gray-text); box-shadow: 0 2px 0 #cbd5e1; }
+  .tile.wrong::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px #fff; }
+  .load-more-wrap { text-align: center; margin-top: 14px; }
 
   /* Games */
-  .game-tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
-  .game-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .bubble-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 18px 0; }
-  .bubble { width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffffff, #dbeafe); border: 2px solid #93c5fd; font-size: 32px; font-weight: 800; color: #1e40af; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 14px rgba(59,130,246,0.18); transition: transform 0.18s var(--ease); }
-  .bubble:active { transform: scale(0.82); }
-  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .match-item { padding: 14px; border-radius: 14px; border: 2px solid var(--border); background: #fff; font-size: 20px; font-weight: 700; text-align: center; cursor: pointer; transition: transform 0.16s var(--ease), background 0.2s, border-color 0.2s, opacity 0.25s; }
-  .match-item:active { transform: scale(0.94); }
-  .match-item.selected { border-color: var(--primary); background: var(--primary-light); transform: scale(1.02); }
-  .match-item.done { opacity: 0.3; pointer-events: none; background: var(--gray-bg); transform: scale(0.95); }
+  .game-tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+  .game-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .opt-btn { padding: 16px; font-size: 20px; border-radius: 18px; }
+  .opt-btn.correct { background: linear-gradient(180deg, #34d399, #10b981) !important; color: #fff !important; border-color: #059669 !important; box-shadow: 0 4px 0 #059669 !important; transform: scale(1.06); }
+  .opt-btn.wrong-ans { background: linear-gradient(180deg, #fb7185, #f43f5e) !important; color: #fff !important; border-color: #e11d48 !important; box-shadow: 0 4px 0 #e11d48 !important; animation: shakeX 0.4s ease; }
 
-  /* Bottom Nav */
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 50; }
-  .nav-item { flex: 1; text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 600; transition: transform 0.16s var(--ease), color 0.2s; }
-  .nav-item:active { transform: scale(0.9); }
-  .nav-item .ico { font-size: 20px; transition: transform 0.2s var(--ease); }
-  .nav-item.active { color: var(--primary); }
-  .nav-item.active .ico { transform: translateY(-2px) scale(1.08); }
+  .bubble-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 20px 6px; min-height: 220px; align-items: center; }
+  .bubble {
+    width: 84px; height: 84px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #ffffff 0%, #e0f2fe 45%, #7dd3fc 100%);
+    border: 3px solid rgba(255,255,255,0.9);
+    font-size: 36px; font-weight: 900; color: #0369a1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; user-select: none;
+    box-shadow: 0 10px 20px rgba(14,165,233,0.22), inset 0 -6px 12px rgba(2,132,199,0.16);
+    animation: floatY 3s ease-in-out infinite;
+    transition: transform 0.15s var(--bounce);
+  }
+  .bubble::before { content: ''; position: absolute; top: 13px; left: 17px; width: 18px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.85); transform: rotate(-28deg); }
+  .bubble:nth-child(2n) { animation-duration: 3.4s; animation-delay: -0.8s; background: radial-gradient(circle at 30% 28%, #fff 0%, #fce7f3 45%, #f9a8d4 100%); color: #be185d; box-shadow: 0 10px 20px rgba(236,72,153,0.2), inset 0 -6px 12px rgba(190,24,93,0.12); }
+  .bubble:nth-child(3n) { animation-duration: 2.8s; animation-delay: -1.4s; background: radial-gradient(circle at 30% 28%, #fff 0%, #fef3c7 45%, #fcd34d 100%); color: #b45309; box-shadow: 0 10px 20px rgba(245,158,11,0.22), inset 0 -6px 12px rgba(180,83,9,0.12); }
+  .bubble:active { transform: scale(0.88); }
+  .bubble.popped { animation: bubblePop 0.38s var(--ease) forwards !important; pointer-events: none; }
 
-  /* Modal & Toast */
-  .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.42); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.22s var(--ease); }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+  .match-item {
+    padding: 15px 10px; border-radius: 18px; border: 2px solid var(--border);
+    background: #fff; font-size: 22px; font-weight: 900; text-align: center;
+    cursor: pointer; box-shadow: 0 4px 0 #efe1cb;
+    transition: transform 0.16s var(--bounce), background 0.2s, border-color 0.2s, opacity 0.3s;
+  }
+  .match-item.selected { border-color: var(--sky); background: #eff6ff; color: #1d4ed8; box-shadow: 0 4px 0 #93c5fd; transform: translateY(-2px) scale(1.03); }
+  .match-item.done { opacity: 0.25; transform: scale(0.9); pointer-events: none; background: #dcfce7; border-color: #86efac; box-shadow: none; }
+
+  .ocr-box { border: 2.5px dashed #6ee7b7; background: #ecfdf5; border-radius: 20px; padding: 18px; text-align: center; margin-bottom: 16px; }
+  .ocr-preview { max-width: 100%; max-height: 180px; border-radius: 14px; margin-top: 10px; display: none; border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+  .nav {
+    position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 680px; margin: 0 auto;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(14px);
+    border: 2px solid var(--border); border-radius: 26px;
+    display: flex; justify-content: space-around;
+    padding: 8px 6px;
+    box-shadow: 0 6px 0 rgba(226,207,180,0.7), 0 12px 30px rgba(100,75,45,0.14);
+    z-index: 50;
+  }
+  .nav-item { flex: 1; text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 800; padding: 4px 0; border-radius: 18px; transition: all 0.2s var(--bounce); }
+  .nav-item .ico { font-size: 21px; transition: transform 0.2s var(--bounce); }
+  .nav-item.active { color: var(--primary-dark); background: var(--primary-soft); }
+  .nav-item.active .ico { transform: translateY(-2px) scale(1.14); }
+
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.22s var(--ease); }
   .modal-mask.show { opacity: 1; pointer-events: auto; }
-  .modal { background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; transform: translateY(16px) scale(0.96); transition: transform 0.26s var(--ease); }
+  .modal { background: #fff; border-radius: 26px; padding: 22px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; transform: translateY(18px) scale(0.95); transition: transform 0.28s var(--bounce); border: 2px solid var(--border); }
   .modal-mask.show .modal { transform: translateY(0) scale(1); }
-  .modal h3 { margin: 0 0 12px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
-  textarea, input[type="text"], input[type="number"], select { width: 100%; padding: 10px 12px; border: 1px solid #d6cbb8; border-radius: 12px; font-size: 14px; font-family: inherit; outline: none; }
-  .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-12px); background: rgba(30,41,59,0.92); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.24s var(--ease), transform 0.24s var(--ease); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+  .modal h3 { margin: 0 0 14px; font-size: 18px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
+  textarea, input[type="text"], input[type="number"], select { width: 100%; padding: 11px 13px; border: 2px solid #e7dac6; border-radius: 14px; font-size: 14px; font-family: inherit; outline: none; background: #fffcf7; }
+  .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-14px); background: rgba(15,23,42,0.92); color: #fff; padding: 10px 20px; border-radius: 99px; font-size: 14px; font-weight: 700; z-index: 250; opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.28s var(--bounce); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .hidden { display: none !important; }
-  .trophy-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 8px; }
+  .trophy-row { display: flex; align-items: center; gap: 10px; padding: 11px; border-radius: 16px; border: 2px solid var(--border); margin-bottom: 8px; }
   .trophy-row.unlocked { background: #fefce8; border-color: #fde047; }
-  .shop-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 8px; }
+  .shop-row { display: flex; justify-content: space-between; align-items: center; padding: 11px; border-radius: 16px; border: 2px solid var(--border); margin-bottom: 8px; }
 </style>
 </head>
 <body>
 
+<canvas id="fxCanvas"></canvas>
+
 <div class="container">
-  <!-- Header -->
   <div class="header">
     <div class="brand">
       <div class="logo">字</div>
@@ -138,7 +268,6 @@
     </div>
   </div>
 
-  <!-- Progress -->
   <div class="progress-card">
     <div class="progress-row">
       <div>● 已掌握(灰) <strong id="masteredCount">0</strong> / <span class="target-tag" onclick="toggleTarget()">目标 <span id="targetCount">1200</span> 字 ⇄</span></div>
@@ -150,8 +279,8 @@
   <!-- Tab: Study -->
   <div id="tab-study" class="tab-pane">
     <div class="card study-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-weight:700;font-size:14px;">📖 今日识字任务 <span id="taskIndex">1</span>/<span id="taskTotal">20</span></span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-weight:800;font-size:14px;">📖 今日任务 <span id="taskIndex">1</span>/<span id="taskTotal">20</span></span>
         <div style="display:flex;gap:6px;">
           <button class="btn btn-soft btn-sm" onclick="togglePinyin()"><span id="pyBtnText">隐藏拼音</span></button>
           <button class="btn btn-soft btn-sm" onclick="initDailyTask()">🔄 换一组</button>
@@ -162,12 +291,15 @@
         <div class="pinyin" id="charPinyin">fēng</div>
         <div class="big-char" id="charDisplay" onclick="speakCurrent(true)">风</div>
         <div style="margin-bottom:8px;">
-          <button class="btn btn-soft btn-sm" onclick="speakCurrent(true)">🔊 标准读一读</button>
+          <button class="btn btn-gold btn-sm" onclick="speakCurrent(true)">🔊 标准读一读</button>
         </div>
         <div class="words-box" id="charWords"></div>
-        <div class="study-actions">
+        <div class="study-actions" id="studyBtns">
           <button class="btn btn-danger" onclick="markAnswer(false)">😅 不认识 (入错题)</button>
           <button class="btn btn-primary" onclick="markAnswer(true)">😊 认识了 (+5金币)</button>
+        </div>
+        <div class="next-wrap hidden" id="nextAfterWrong">
+          <button class="btn btn-primary" style="width:100%;" onclick="goNextStudy()">记住了，下一个 →</button>
         </div>
       </div>
     </div>
@@ -176,15 +308,19 @@
   <!-- Tab: Wall -->
   <div id="tab-wall" class="tab-pane hidden">
     <div class="card">
+      <input type="text" id="wallSearch" class="wall-search" placeholder="🔍 输入汉字快速查找（支持全部 1500+ 字）..." oninput="resetWallLimitAndRender()">
       <div class="wall-tools">
-        <button class="btn btn-sm btn-soft" onclick="setWallFilter('all')">全部</button>
-        <button class="btn btn-sm btn-soft" onclick="setWallFilter('new')">未掌握</button>
-        <button class="btn btn-sm btn-soft" onclick="setWallFilter('learning')">认识中</button>
-        <button class="btn btn-sm btn-soft" onclick="setWallFilter('mastered')">已变灰</button>
+        <button class="btn btn-sm btn-soft" id="wf-all" onclick="setWallFilter('all')">全部</button>
+        <button class="btn btn-sm btn-soft" id="wf-new" onclick="setWallFilter('new')">未掌握</button>
+        <button class="btn btn-sm btn-soft" id="wf-learning" onclick="setWallFilter('learning')">认识中</button>
+        <button class="btn btn-sm btn-soft" id="wf-mastered" onclick="setWallFilter('mastered')">已变灰</button>
         <button class="btn btn-sm btn-gold" id="quickModeBtn" onclick="toggleQuickGray()">⚡ 快速点灰: 关</button>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">点汉字听标准发音；开启「快速点灰」后，点击即可直接标记已掌握。</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:600;" id="wallHint">点汉字听标准发音；开启「快速点灰」后点击直接变灰。</div>
       <div class="wall-grid" id="wallGrid"></div>
+      <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+        <button class="btn btn-soft btn-sm" onclick="loadMoreWall()">加载更多汉字 ↓</button>
+      </div>
     </div>
   </div>
 
@@ -192,11 +328,11 @@
   <div id="tab-wrong" class="tab-pane hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div style="font-weight:800;font-size:16px;">📕 错题本 (<span id="wrongListCount">0</span>)</div>
+        <div style="font-weight:900;font-size:16px;">📕 错题本 (<span id="wrongListCount">0</span>)</div>
         <button class="btn btn-primary btn-sm" onclick="reviewWrongInStudy()">🎯 专项复习</button>
       </div>
       <div class="wall-grid" id="wrongGrid"></div>
-      <div id="wrongEmpty" style="text-align:center;color:var(--muted);padding:24px;display:none;">太棒了，目前没有错题！</div>
+      <div id="wrongEmpty" style="text-align:center;color:var(--muted);padding:26px;font-weight:700;display:none;">🎉 太棒了，目前没有错题！</div>
     </div>
   </div>
 
@@ -204,30 +340,42 @@
   <div id="tab-game" class="tab-pane hidden">
     <div class="card">
       <div class="game-tabs">
-        <button class="btn btn-sm btn-primary" id="gt-pinyin" onclick="startGame('pinyin')">拼音小测试</button>
-        <button class="btn btn-sm btn-soft" id="gt-bubble" onclick="startGame('bubble')">听音戳泡泡</button>
-        <button class="btn btn-sm btn-soft" id="gt-match" onclick="startGame('match')">汉字连连看</button>
+        <button class="btn btn-sm btn-primary" id="gt-pinyin" onclick="startGame('pinyin')">🔤 拼音小测试</button>
+        <button class="btn btn-sm btn-soft" id="gt-bubble" onclick="startGame('bubble')">🫧 听音戳泡泡</button>
+        <button class="btn btn-sm btn-soft" id="gt-match" onclick="startGame('match')">🧩 汉字连连看</button>
       </div>
-      <div id="gameArea" style="text-align:center;padding:10px 0;"></div>
+      <div id="gameArea" style="text-align:center;padding:8px 0;"></div>
     </div>
   </div>
 
   <!-- Tab: Import -->
   <div id="tab-import" class="tab-pane hidden">
     <div class="card">
-      <h3 style="margin-top:0;">➕ 批量导入新字（自动去重）</h3>
-      <p style="font-size:13px;color:var(--muted);margin-top:-6px;">粘贴任意汉字，系统会自动拆成单字、过滤标点和重复字并加入字库。</p>
-      <textarea id="importText" rows="7" placeholder="在这里粘贴汉字..."></textarea>
+      <h3 style="margin-top:0;font-weight:900;">📷 拍照 / 选图自动识字</h3>
+      <div class="ocr-box">
+        <div style="font-size:13px;color:#065f46;font-weight:700;margin-bottom:10px;">拍下绘本或生字表，自动提取中文并去重入库</div>
+        <input type="file" id="ocrInput" accept="image/*" capture="environment" class="hidden" onchange="handleOcrFile(event)">
+        <input type="file" id="ocrAlbumInput" accept="image/*" class="hidden" onchange="handleOcrFile(event)">
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('ocrInput').click()">📷 立即拍照识字</button>
+          <button class="btn btn-soft btn-sm" onclick="document.getElementById('ocrAlbumInput').click()">🖼️ 从相册选图</button>
+        </div>
+        <img id="ocrPreview" class="ocr-preview" alt="预览图">
+        <div id="ocrStatus" style="margin-top:8px;font-size:13px;color:var(--primary-dark);font-weight:700;"></div>
+      </div>
+
+      <h3 style="margin:6px 0 10px;font-weight:900;">➕ 批量粘贴新字（自动去重）</h3>
+      <textarea id="importText" rows="6" placeholder="拍照识别出的字会自动填到这里，也可以直接粘贴..."></textarea>
       <div style="margin-top:10px;display:flex;gap:8px;">
         <button class="btn btn-primary" style="flex:1;" onclick="batchImport()">📥 一键去重入库</button>
         <button class="btn btn-soft" onclick="document.getElementById('importText').value=''">清空</button>
       </div>
-      <div id="importResult" style="margin-top:10px;font-size:13px;color:var(--primary);font-weight:600;"></div>
+      <div id="importResult" style="margin-top:10px;font-size:13px;color:var(--primary-dark);font-weight:700;"></div>
     </div>
   </div>
 </div>
 
-<!-- Bottom Nav -->
+<!-- Floating Capsule Nav -->
 <div class="nav">
   <div class="nav-item active" data-tab="study" onclick="switchTab('study')"><span class="ico">📖</span>今日学</div>
   <div class="nav-item" data-tab="wall" onclick="switchTab('wall')"><span class="ico">🧱</span>识字墙</div>
@@ -241,29 +389,32 @@
   <div class="modal">
     <h3><span>⚙️ 设置与同步</span><button class="icon-btn" onclick="closeModal('settingsModal')">✕</button></h3>
     <div style="margin-bottom:14px;">
-      <label style="font-size:13px;font-weight:700;">🎙️ 发音模式</label>
+      <label style="font-size:13px;font-weight:800;">🎙️ 发音引擎</label>
       <select id="voiceModeSelect" style="margin-top:6px;" onchange="updateVoiceMode(this.value)">
         <option value="online">标准播音女声（在线高清，推荐）</option>
-        <option value="native">手机自带语音（离线省流）</option>
+        <option value="native">手机自带语音（无声自动切在线）</option>
       </select>
     </div>
     <div style="margin-bottom:14px;">
-      <label style="font-size:13px;font-weight:700;">🔊 朗读语速：<span id="rateVal">0.85</span>x</label>
-      <input type="range" id="rateSlider" min="0.6" max="1.2" step="0.05" value="0.85" style="width:100%;margin-top:6px;" oninput="updateRate(this.value)">
+      <label style="font-size:13px;font-weight:800;">🔊 朗读语速：<span id="rateVal">0.75</span>x（实时生效）</label>
+      <input type="range" id="rateSlider" min="0.55" max="1.2" step="0.05" value="0.75" style="width:100%;margin-top:6px;" oninput="updateRate(this.value)">
+      <div style="margin-top:6px;text-align:right;">
+        <button class="btn btn-gold btn-sm" onclick="speakText('大风吹，小草弯')">🔊 试听当前语速</button>
+      </div>
     </div>
     <div style="margin-bottom:14px;">
-      <label style="font-size:13px;font-weight:700;">每日学习字数</label>
+      <label style="font-size:13px;font-weight:800;">每日学习字数</label>
       <input type="number" id="dailyInput" min="5" max="60" value="20" style="margin-top:6px;" onchange="updateDailySize(this.value)">
     </div>
     <div style="margin-bottom:14px;">
-      <label style="font-size:13px;font-weight:700;">变灰规则</label>
+      <label style="font-size:13px;font-weight:800;">变灰规则</label>
       <select id="ruleSelect" style="margin-top:6px;" onchange="updateRule(this.value)">
         <option value="3">防遗忘：累计认对 3 次变灰（推荐）</option>
         <option value="1">快速模式：认对 1 次立即变灰</option>
       </select>
     </div>
-    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
-    <div style="font-size:13px;font-weight:700;margin-bottom:6px;">📲 跨设备进度同步（进度码）</div>
+    <hr style="border:none;border-top:2px solid var(--border);margin:14px 0;">
+    <div style="font-size:13px;font-weight:800;margin-bottom:6px;">📲 跨设备进度同步（进度码）</div>
     <div style="display:flex;gap:8px;margin-bottom:8px;">
       <button class="btn btn-soft btn-sm" style="flex:1;" onclick="exportProgress()">复制进度码</button>
       <button class="btn btn-primary btn-sm" style="flex:1;" onclick="importProgress()">导入进度码</button>
@@ -279,9 +430,9 @@
 <div class="modal-mask" id="trophyModal">
   <div class="modal">
     <h3><span>🏆 荣誉奖杯与兑换屋</span><button class="icon-btn" onclick="closeModal('trophyModal')">✕</button></h3>
-    <div style="font-size:14px;font-weight:700;margin-bottom:8px;">我的奖杯</div>
+    <div style="font-size:14px;font-weight:800;margin-bottom:8px;">我的奖杯</div>
     <div id="trophyList"></div>
-    <div style="font-size:14px;font-weight:700;margin:14px 0 8px;">🎁 亲子兑换商店（当前 <span id="shopCoins">0</span> 金币）</div>
+    <div style="font-size:14px;font-weight:800;margin:14px 0 8px;">🎁 亲子兑换商店（当前 <span id="shopCoins">0</span> 金币）</div>
     <div id="shopList"></div>
   </div>
 </div>
@@ -311,7 +462,7 @@ const SEED_DATA = [
   ['天','tiān','今天,白天'],['只','zhī','一只,几只'],['江','jiāng','大江,江水'],['南','nán','南方,南瓜'],['可','kě','可以,可是'],
   ['采','cǎi','采花,采摘'],['莲','lián','莲花,莲子'],['鱼','yú','小鱼,金鱼'],['东','dōng','东方,东边'],['西','xī','西瓜,西边'],
   ['北','běi','北方,北京'],['尖','jiān','尖叫,笔尖'],['说','shuō','说话,小说'],['春','chūn','春天,春风'],['青','qīng','青草,青蛙'],
-  ['蛙','wā','青蛙,牛蛙'],['夏','xià','夏天,夏日'],['弯','wān','弯曲,弯弯'],['地','de','慢慢地,土地'],['就','jiù','就是,就来'],
+  ['蛙','wā','青蛙,牛蛙'],['夏','xià','夏天,夏日'],['弯','wān','弯曲,弯弯'],['地','de','慢慢地,轻轻地'],['就','jiù','就是,就来'],
   ['冬','dōng','冬天,冬雪'],['男','nán','男孩,男生'],['女','nǚ','女孩,女生'],['开','kāi','开门,开心'],['关','guān','关门,关心'],
   ['正','zhèng','正在,立正'],['反','fǎn','相反,反正'],['远','yuǎn','远方,好远'],['近','jìn','很近,近处'],['有','yǒu','没有,有用']
 ];
@@ -334,69 +485,137 @@ const SHOP_ITEMS = [
 ];
 
 let state = {
-  chars: [],
-  coins: 0,
-  target: 1200,
-  dailySize: 20,
-  masterRule: 3,
-  rate: 0.85,
-  voiceMode: 'online',
-  muted: false,
-  showPinyin: true,
-  wallFilter: 'all',
-  quickGray: false
+  chars: [], coins: 0, target: 1200, dailySize: 20, masterRule: 3,
+  rate: 0.75, voiceMode: 'online', muted: false, showPinyin: true,
+  wallFilter: 'all', quickGray: false
 };
+let dailyQueue = [], dailyIdx = 0, currentGame = 'pinyin', matchFirst = null, currentBubbleTarget = '';
+let gameLocked = false;
+let wallLimit = 200;
+let currentAudio = null, speakToken = 0, pendingTimers = [];
 
-let dailyQueue = [];
-let dailyIdx = 0;
-let currentGame = 'pinyin';
-let matchFirst = null;
+function clearTimers() {
+  while (pendingTimers.length) clearTimeout(pendingTimers.pop());
+}
+function addTimer(fn, ms) {
+  const id = setTimeout(() => {
+    pendingTimers = pendingTimers.filter(t => t !== id);
+    fn();
+  }, ms);
+  pendingTimers.push(id);
+  return id;
+}
 
-/* 全局唯一音频锁，彻底杜绝串音/叠读/多出“啊”音 */
-let currentAudio = null;
-let speakToken = 0;
-let followTimer = null;
+/* Confetti FX */
+const fxCanvas = document.getElementById('fxCanvas');
+const fxCtx = fxCanvas.getContext('2d');
+let particles = [], fxRunning = false;
+function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeFx); resizeFx();
+
+function burstConfetti(x, y, count = 26) {
+  const colors = ['#10b981','#f59e0b','#3b82f6','#ec4899','#a855f7','#f43f5e','#fde047'];
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2, speed = 3 + Math.random() * 6.5;
+    particles.push({
+      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3.2,
+      size: 6 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
+      life: 1, decay: 0.018 + Math.random() * 0.018, rot: Math.random() * 360
+    });
+  }
+  if (!fxRunning) requestAnimationFrame(tickFx);
+}
+function tickFx() {
+  fxRunning = true;
+  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life -= p.decay; p.rot += 6;
+    fxCtx.save(); fxCtx.globalAlpha = p.life; fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot * Math.PI / 180);
+    fxCtx.fillStyle = p.color; fxCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.7);
+    fxCtx.restore();
+  });
+  if (particles.length) requestAnimationFrame(tickFx); else fxRunning = false;
+}
+
+/* 鲜明高音量反馈音效 */
+let audioCtx = null;
+function getAudioCtx() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq, start, dur, type = 'triangle', vol = 0.28, slideTo = null) {
+  if (state.muted) return;
+  try {
+    const ctx = getAudioCtx(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime + start);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + start + dur);
+    g.gain.setValueAtTime(0.001, ctx.currentTime + start);
+    g.gain.linearRampToValueAtTime(vol, ctx.currentTime + start + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.02);
+  } catch(e){}
+}
+function sfxCorrect() { playTone(659.25, 0, 0.14, 'triangle', 0.30); playTone(987.77, 0.1, 0.26, 'sine', 0.32); }
+function sfxWrong() { playTone(260, 0, 0.15, 'sawtooth', 0.18, 210); playTone(190, 0.16, 0.22, 'sawtooth', 0.18, 150); }
+function sfxPop() { playTone(420, 0, 0.09, 'sine', 0.28, 920); }
+function sfxWin() { playTone(523.25, 0, 0.12, 'triangle', 0.3); playTone(659.25, 0.11, 0.12, 'triangle', 0.3); playTone(783.99, 0.22, 0.14, 'triangle', 0.3); playTone(1046.5, 0.34, 0.38, 'sine', 0.34); }
+function sfxTap() { playTone(520, 0, 0.06, 'sine', 0.16); }
 
 function stopAllAudio() {
   speakToken++;
-  if (followTimer) { clearTimeout(followTimer); followTimer = null; }
-  if (currentAudio) {
-    try { currentAudio.pause(); currentAudio.src = ''; } catch(e){}
-    currentAudio = null;
-  }
+  clearTimers();
+  if (currentAudio) { try { currentAudio.pause(); currentAudio.src = ''; } catch(e){} currentAudio = null; }
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
 }
 
 function init() {
   const saved = localStorage.getItem('xzk_state_v2');
   if (saved) {
-    try { state = Object.assign(state, JSON.parse(saved)); } catch(e){}
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.chars)) state = Object.assign(state, parsed);
+    } catch(e){}
   }
   if (!state.chars || state.chars.length === 0) {
     state.chars = SEED_DATA.map(([c, p, w]) => ({ c, p, w, ok: 0, wrong: false }));
   }
-  // 顺手修正旧种子里“西”的拼音
-  const xiItem = state.chars.find(x => x.c === '西');
-  if (xiItem && xiItem.p === 'xi') xiItem.p = 'xī';
+  const xi = state.chars.find(x => x.c === '西'); if (xi && xi.p === 'xi') xi.p = 'xī';
 
-  document.getElementById('rateSlider').value = state.rate || 0.85;
-  document.getElementById('rateVal').textContent = state.rate || 0.85;
+  // 自动核实并修正多音字读音与组词不匹配的问题
+  const POLYPHONE_FIX = {
+    '的': { p: 'de', w: '我的,你的' },
+    '地': { p: 'de', w: '慢慢地,轻轻地' },
+    '乐': { p: 'lè', w: '快乐,欢乐' },
+    '数': { p: 'shù', w: '数学,数字' },
+    '只': { p: 'zhī', w: '一只,几只' },
+    '长': { p: 'zhǎng', w: '长大,长高' },
+    '行': { p: 'xíng', w: '行走,不行' }
+  };
+  state.chars.forEach(item => {
+    if (POLYPHONE_FIX[item.c]) {
+      item.p = POLYPHONE_FIX[item.c].p;
+      item.w = POLYPHONE_FIX[item.c].w;
+    }
+  });
+
+  document.getElementById('rateSlider').value = state.rate || 0.75;
+  document.getElementById('rateVal').textContent = state.rate || 0.75;
   document.getElementById('voiceModeSelect').value = state.voiceMode || 'online';
   document.getElementById('dailyInput').value = state.dailySize;
   document.getElementById('ruleSelect').value = String(state.masterRule);
   document.getElementById('soundToggle').textContent = state.muted ? '🔇' : '🔊';
   initDailyTask();
+  updateFilterBtnStyles();
   updateUI();
 }
-
 function save() {
-  localStorage.setItem('xzk_state_v2', JSON.stringify(state));
+  try { localStorage.setItem('xzk_state_v2', JSON.stringify(state)); } catch(e){}
   updateUI();
 }
-
-function getMasteredCount() {
-  return state.chars.filter(x => x.ok >= state.masterRule).length;
-}
+function getMasteredCount() { return state.chars.filter(x => x.ok >= state.masterRule).length; }
 
 function updateUI() {
   const mastered = getMasteredCount();
@@ -409,412 +628,352 @@ function updateUI() {
   document.getElementById('shopCoins').textContent = state.coins;
   document.getElementById('trophyCount').textContent = TROPHIES.filter(t => mastered >= t.target).length;
   document.getElementById('ruleTip').textContent = state.masterRule === 1 ? '认对 1 次立即变灰' : '累计认对 3 次彻底变灰';
-  const pct = Math.min(100, Math.round(mastered / state.target * 100));
-  document.getElementById('progressFill').style.width = pct + '%';
-  renderWall();
-  renderWrong();
+  document.getElementById('progressFill').style.width = Math.min(100, Math.round(mastered / state.target * 100)) + '%';
+  renderWall(); renderWrong();
 }
 
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
+  el.textContent = msg; el.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
 }
 
-let audioCtx = null;
-function playDing(freq = 660, dur = 0.14) {
-  if (state.muted) return;
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'sine'; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.09, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + dur);
-  } catch(e){}
-}
-
-/* 清洗文本，确保绝不读出标点/多余语气字 */
-function cleanSpeakText(t) {
-  return String(t || '').replace(/[^\u4e00-\u9fa5]/g, '').trim();
-}
+function cleanSpeakText(t) { return String(t || '').replace(/[^\u4e00-\u9fa5]/g, '').trim(); }
 
 function speakText(rawText, onDone) {
   if (state.muted) return;
-  const text = cleanSpeakText(rawText);
-  if (!text) return;
-
+  const text = cleanSpeakText(rawText); if (!text) return;
   stopAllAudio();
   const myToken = speakToken;
-  const rate = Math.max(0.6, Math.min(1.2, state.rate || 0.85));
-
-  // 降级：手机原生中文 TTS（优先挑选中文女声）
-  const tryNative = () => {
-    if (myToken !== speakToken) return;
-    if (!('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    u.rate = rate;
-    u.pitch = 1.0;
-    try {
-      const voices = window.speechSynthesis.getVoices() || [];
-      const zhVoice = voices.find(v => /zh[-_]?CN/i.test(v.lang) && /female|xiaoxiao|huihui|yaoyao|ting/i.test(v.name))
-                   || voices.find(v => /zh[-_]?CN/i.test(v.lang));
-      if (zhVoice) u.voice = zhVoice;
-    } catch(e){}
-    u.onend = () => { if (myToken === speakToken && onDone) onDone(); };
-    window.speechSynthesis.speak(u);
-  };
-
-  if (state.voiceMode === 'native') {
-    tryNative();
-    return;
-  }
-
-  // 主通道：标准播音级在线普通话语音（百度/有道依次兜底）
+  const rate = Math.max(0.55, Math.min(1.2, parseFloat(state.rate) || 0.75));
+  const baiduSpd = Math.max(1, Math.min(7, Math.round(rate * 5 - 1)));
   const urls = [
-    `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=${Math.max(2, Math.min(6, Math.round(rate * 5)))}&source=web`,
-    `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2&le=zh`
+    `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=${baiduSpd}&source=web`,
+    `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2&le=zh`,
+    `https://tts.youdao.com/fanyivoice?word=${encodeURIComponent(text)}&le=zh&keyfrom=speaker-target`
   ];
-
-  const tryUrl = (idx) => {
+  const tryOnline = (idx = 0) => {
     if (myToken !== speakToken) return;
-    if (idx >= urls.length) { tryNative(); return; }
+    if (idx >= urls.length) { showToast('网络暂未加载出语音'); return; }
     const audio = new Audio();
-    audio.preload = 'auto';
-    audio.src = urls[idx];
-    audio.playbackRate = 1.0;
+    audio.preload = 'auto'; audio.src = urls[idx];
+    audio.defaultPlaybackRate = rate; audio.playbackRate = rate;
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
     currentAudio = audio;
     let settled = false;
-    const fail = () => {
-      if (settled || myToken !== speakToken) return;
-      settled = true;
-      tryUrl(idx + 1);
-    };
-    audio.onended = () => {
-      if (settled || myToken !== speakToken) return;
-      settled = true;
-      currentAudio = null;
-      if (onDone) onDone();
-    };
+    const fail = () => { if (settled || myToken !== speakToken) return; settled = true; tryOnline(idx + 1); };
+    audio.onloadedmetadata = () => { if (myToken === speakToken) audio.playbackRate = rate; };
+    audio.onended = () => { if (settled || myToken !== speakToken) return; settled = true; currentAudio = null; if (onDone) onDone(); };
     audio.onerror = fail;
-    const p = audio.play();
-    if (p && p.catch) p.catch(fail);
-    setTimeout(() => {
-      if (!settled && myToken === speakToken && audio.readyState < 2) fail();
-    }, 1800);
+    const p = audio.play(); if (p && p.catch) p.catch(fail);
+    addTimer(() => { if (!settled && myToken === speakToken && audio.readyState < 2) fail(); }, 2000);
   };
-
-  tryUrl(0);
+  const tryNative = (fallback) => {
+    if (myToken !== speakToken) return;
+    if (!('speechSynthesis' in window)) { if (fallback) tryOnline(0); return; }
+    try {
+      window.speechSynthesis.resume();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = rate; u.pitch = 1.0;
+      let started = false;
+      u.onstart = () => { started = true; };
+      u.onend = () => { if (myToken === speakToken && onDone) onDone(); };
+      u.onerror = () => { if (fallback && myToken === speakToken) tryOnline(0); };
+      window.speechSynthesis.speak(u);
+      if (fallback) addTimer(() => { if (!started && myToken === speakToken) { try { window.speechSynthesis.cancel(); } catch(e){} tryOnline(0); } }, 900);
+    } catch(e) { if (fallback) tryOnline(0); }
+  };
+  if (state.voiceMode === 'native') tryNative(true); else tryOnline(0);
 }
 
 function speakCurrent(withWords = false) {
-  const item = dailyQueue[dailyIdx];
-  if (!item) return;
+  const item = dailyQueue[dailyIdx]; if (!item) return;
   const box = document.getElementById('charDisplay');
-  box.classList.remove('speaking');
-  void box.offsetWidth;
-  box.classList.add('speaking');
+  box.classList.remove('speaking'); void box.offsetWidth; box.classList.add('speaking');
   setTimeout(() => box.classList.remove('speaking'), 850);
-
   if (withWords && item.w) {
     const firstWord = item.w.split(',')[0];
-    speakText(item.c, () => {
-      followTimer = setTimeout(() => speakText(firstWord), 320);
-    });
-  } else {
-    speakText(item.c);
-  }
+    speakText(item.c, () => { addTimer(() => speakText(firstWord), 360); });
+  } else speakText(item.c);
 }
 
-/* Study */
 function initDailyTask(onlyWrong = false) {
   stopAllAudio();
   let pool = onlyWrong ? state.chars.filter(x => x.wrong) : state.chars.filter(x => x.ok < state.masterRule);
   if (pool.length === 0) pool = [...state.chars];
-  const wrongs = pool.filter(x => x.wrong);
-  const others = pool.filter(x => !x.wrong).sort(() => Math.random() - 0.5);
-  dailyQueue = [...wrongs, ...others].slice(0, state.dailySize);
-  dailyIdx = 0;
-  renderStudy();
+  dailyQueue = [...pool.filter(x => x.wrong), ...pool.filter(x => !x.wrong).sort(() => Math.random() - 0.5)].slice(0, state.dailySize);
+  dailyIdx = 0; renderStudy();
 }
 
 function renderStudy() {
   const item = dailyQueue[dailyIdx];
   document.getElementById('taskIndex').textContent = Math.min(dailyIdx + 1, dailyQueue.length);
   document.getElementById('taskTotal').textContent = dailyQueue.length;
+  document.getElementById('studyBtns').classList.remove('hidden');
+  document.getElementById('nextAfterWrong').classList.add('hidden');
   if (!item) return;
   const content = document.getElementById('studyContent');
-  content.classList.remove('card-swap');
-  void content.offsetWidth;
-  content.classList.add('card-swap');
-
+  content.classList.remove('card-swap'); void content.offsetWidth; content.classList.add('card-swap');
   document.getElementById('charDisplay').textContent = item.c;
-  document.getElementById('charPinyin').textContent = state.showPinyin ? (item.p || '点击朗读') : '••••';
-  document.getElementById('charStatus').textContent = item.wrong ? '错题优先' : (item.ok > 0 ? `认识中 (${item.ok}/${state.masterRule})` : '新字');
-  const wb = document.getElementById('charWords');
-  wb.innerHTML = '';
+  document.getElementById('charPinyin').textContent = state.showPinyin ? (item.p || '点击听发音') : '••••';
+  document.getElementById('charStatus').textContent = item.wrong ? '📕 错题优先' : (item.ok > 0 ? `🌟 认识中 (${item.ok}/${state.masterRule})` : '✨ 新字');
+  const wb = document.getElementById('charWords'); wb.innerHTML = '';
   if (item.w) {
     item.w.split(',').forEach(w => {
-      const chip = document.createElement('span');
-      chip.className = 'word-chip';
-      chip.textContent = w;
-      chip.onclick = () => {
-        chip.classList.add('speaking');
-        setTimeout(() => chip.classList.remove('speaking'), 700);
-        speakText(w);
-      };
+      const chip = document.createElement('span'); chip.className = 'word-chip'; chip.textContent = w;
+      chip.onclick = () => { chip.classList.add('speaking'); setTimeout(() => chip.classList.remove('speaking'), 700); speakText(w); };
       wb.appendChild(chip);
     });
   }
 }
 
 function markAnswer(isOk) {
-  const item = dailyQueue[dailyIdx];
-  if (!item) return;
+  const item = dailyQueue[dailyIdx]; if (!item) return;
+  const box = document.getElementById('charDisplay').getBoundingClientRect();
   if (isOk) {
-    item.ok++;
-    item.wrong = false;
-    state.coins += 5;
-    playDing(780, 0.14);
-    showToast(item.ok >= state.masterRule ? `太棒了！「${item.c}」已变灰掌握 +5金币` : `答对了！+5金币`);
+    item.ok++; item.wrong = false; state.coins += 5;
+    sfxCorrect(); burstConfetti(box.left + box.width/2, box.top + box.height/2, 22);
+    showToast(item.ok >= state.masterRule ? `🎉 「${item.c}」已变灰掌握 +5金币` : `答对了！+5金币`);
+    save(); goNextStudy();
   } else {
-    item.wrong = true;
-    playDing(260, 0.18);
+    item.wrong = true; sfxWrong();
+    const el = document.getElementById('charDisplay'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
     showToast(`「${item.c}」已加入错题本`);
     speakCurrent(true);
+    document.getElementById('studyBtns').classList.add('hidden');
+    document.getElementById('nextAfterWrong').classList.remove('hidden');
     save();
-    return;
-  }
-  save();
-  if (dailyIdx < dailyQueue.length - 1) {
-    dailyIdx++;
-    renderStudy();
-  } else {
-    showToast('🎉 今日任务完成啦！奖励 20 金币');
-    state.coins += 20;
-    save();
-    initDailyTask();
   }
 }
 
-function togglePinyin() {
-  state.showPinyin = !state.showPinyin;
-  document.getElementById('pyBtnText').textContent = state.showPinyin ? '隐藏拼音' : '显示拼音';
-  renderStudy();
+function goNextStudy() {
+  if (dailyIdx < dailyQueue.length - 1) { dailyIdx++; renderStudy(); }
+  else {
+    sfxWin(); burstConfetti(window.innerWidth/2, window.innerHeight/2, 48);
+    showToast('🎉 今日任务完成啦！奖励 20 金币'); state.coins += 20; save(); initDailyTask();
+  }
 }
 
-/* Wall */
-function setWallFilter(f) { state.wallFilter = f; renderWall(); }
+function togglePinyin() { state.showPinyin = !state.showPinyin; document.getElementById('pyBtnText').textContent = state.showPinyin ? '隐藏拼音' : '显示拼音'; renderStudy(); }
+
+/* Wall with Search & Pagination (支持全部 1500+ 字) */
+function updateFilterBtnStyles() {
+  ['all','new','learning','mastered'].forEach(f => {
+    const b = document.getElementById('wf-' + f);
+    if (b) b.classList.toggle('btn-active', state.wallFilter === f);
+  });
+}
+function setWallFilter(f) { state.wallFilter = f; wallLimit = 200; sfxTap(); updateFilterBtnStyles(); renderWall(); }
+function resetWallLimitAndRender() { wallLimit = 200; renderWall(); }
+function loadMoreWall() { wallLimit += 300; sfxTap(); renderWall(); }
 function toggleQuickGray() {
-  state.quickGray = !state.quickGray;
+  state.quickGray = !state.quickGray; sfxTap();
   document.getElementById('quickModeBtn').textContent = `⚡ 快速点灰: ${state.quickGray ? '开' : '关'}`;
-  showToast(state.quickGray ? '点击汉字即可直接变灰掌握' : '已切换为点击发音模式');
+  showToast(state.quickGray ? '点击汉字直接变灰掌握' : '已切回点击发音模式');
 }
 function renderWall() {
-  const grid = document.getElementById('wallGrid');
-  if (!grid) return;
+  const grid = document.getElementById('wallGrid'); if (!grid) return;
+  const kw = (document.getElementById('wallSearch')?.value || '').trim();
   let list = state.chars;
+  if (kw) list = list.filter(x => x.c.includes(kw) || (x.p && x.p.includes(kw)) || (x.w && x.w.includes(kw)));
   if (state.wallFilter === 'new') list = list.filter(x => x.ok === 0);
   if (state.wallFilter === 'learning') list = list.filter(x => x.ok > 0 && x.ok < state.masterRule);
   if (state.wallFilter === 'mastered') list = list.filter(x => x.ok >= state.masterRule);
-  grid.innerHTML = '';
-  const frag = document.createDocumentFragment();
-  list.slice(0, 600).forEach(x => {
+
+  const hint = document.getElementById('wallHint');
+  if (hint) hint.textContent = `当前筛选共 ${list.length} 字（已显示 ${Math.min(wallLimit, list.length)} 字）。点字发音，开「快速点灰」可直接置灰。`;
+
+  grid.innerHTML = ''; const frag = document.createDocumentFragment();
+  list.slice(0, wallLimit).forEach(x => {
     const d = document.createElement('div');
     d.className = 'tile' + (x.ok >= state.masterRule ? ' mastered' : (x.ok > 0 ? ' learning' : '')) + (x.wrong ? ' wrong' : '');
     d.textContent = x.c;
     d.onclick = () => {
       if (state.quickGray) {
-        x.ok = x.ok >= state.masterRule ? 0 : state.masterRule;
-        x.wrong = false;
-        playDing(x.ok >= state.masterRule ? 700 : 380, 0.08);
-        save();
-      } else {
-        speakText(x.c);
-        showToast(`${x.c} ${x.p || ''} ${x.w ? '· ' + x.w : ''}`);
-      }
+        x.ok = x.ok >= state.masterRule ? 0 : state.masterRule; x.wrong = false;
+        x.ok >= state.masterRule ? sfxCorrect() : sfxTap(); save();
+      } else { speakText(x.c); showToast(`${x.c} ${x.p || ''} ${x.w ? '· ' + x.w : ''}`); }
     };
     frag.appendChild(d);
   });
   grid.appendChild(frag);
+  const lm = document.getElementById('loadMoreWrap');
+  if (lm) lm.style.display = list.length > wallLimit ? 'block' : 'none';
 }
 
-/* Wrong */
 function renderWrong() {
   const wrongs = state.chars.filter(x => x.wrong);
   document.getElementById('wrongListCount').textContent = wrongs.length;
-  const grid = document.getElementById('wrongGrid');
-  const empty = document.getElementById('wrongEmpty');
-  grid.innerHTML = '';
-  empty.style.display = wrongs.length ? 'none' : 'block';
-  wrongs.forEach(x => {
-    const d = document.createElement('div');
-    d.className = 'tile wrong';
-    d.textContent = x.c;
-    d.onclick = () => speakText(x.c);
-    grid.appendChild(d);
-  });
+  const grid = document.getElementById('wrongGrid'), empty = document.getElementById('wrongEmpty');
+  grid.innerHTML = ''; empty.style.display = wrongs.length ? 'none' : 'block';
+  wrongs.forEach(x => { const d = document.createElement('div'); d.className = 'tile wrong'; d.textContent = x.c; d.onclick = () => speakText(x.c); grid.appendChild(d); });
 }
-function reviewWrongInStudy() {
-  if (!state.chars.some(x => x.wrong)) return showToast('目前没有错题哦');
-  initDailyTask(true);
-  switchTab('study');
-}
+function reviewWrongInStudy() { if (!state.chars.some(x => x.wrong)) return showToast('目前没有错题哦'); initDailyTask(true); switchTab('study'); }
 
-/* Games */
+/* Games with anti-double-tap lock */
 function startGame(type) {
-  stopAllAudio();
-  currentGame = type;
-  ['pinyin','bubble','match'].forEach(t => {
-    const b = document.getElementById('gt-' + t);
-    if (b) b.className = t === type ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-soft';
-  });
+  stopAllAudio(); gameLocked = false; currentGame = type;
+  ['pinyin','bubble','match'].forEach(t => { const b = document.getElementById('gt-' + t); if (b) b.className = t === type ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-soft'; });
   const area = document.getElementById('gameArea');
   if (state.chars.length < 4) { area.innerHTML = '字库至少需要4个字'; return; }
+
   if (type === 'pinyin') {
     const pool = state.chars.filter(x => x.p);
     const target = pool[Math.floor(Math.random() * pool.length)] || state.chars[0];
     const opts = [target];
-    while (opts.length < 4) {
-      const r = pool[Math.floor(Math.random() * pool.length)];
-      if (r && !opts.some(o => o.p === r.p)) opts.push(r);
-    }
+    while (opts.length < 4) { const r = pool[Math.floor(Math.random() * pool.length)]; if (r && !opts.some(o => o.p === r.p)) opts.push(r); }
     opts.sort(() => Math.random() - 0.5);
-    area.innerHTML = `<div class="card-swap"><div style="font-size:14px;color:var(--muted);">选出正确的拼音</div>
-      <div class="big-char" onclick="speakText('${target.c}')">${target.c}</div>
-      <div class="game-opt-grid">${opts.map(o => `<button class="btn btn-soft" onclick="checkGameAns('${o.c}','${target.c}')">${o.p}</button>`).join('')}</div></div>`;
+    area.innerHTML = `<div class="card-swap"><div style="font-size:14px;color:var(--muted);font-weight:700;">听一听，选出正确的拼音</div>
+      <div class="big-char" style="width:136px;height:136px;line-height:132px;font-size:84px;" onclick="speakText('${target.c}')">${target.c}</div>
+      <div class="game-opt-grid">${opts.map(o => `<button class="btn btn-soft opt-btn" onclick="checkPinyinAns(this,'${o.c}','${target.c}')">${o.p}</button>`).join('')}</div></div>`;
     speakText(target.c);
   } else if (type === 'bubble') {
     const opts = [...state.chars].sort(() => Math.random() - 0.5).slice(0, 6);
     const target = opts[Math.floor(Math.random() * opts.length)];
-    area.innerHTML = `<div class="card-swap"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="speakText('${target.c}')">🔊 再听一次</button></div>
-      <div class="bubble-wrap">${opts.map(o => `<div class="bubble" onclick="checkGameAns('${o.c}','${target.c}')">${o.c}</div>`).join('')}</div></div>`;
+    currentBubbleTarget = target.c;
+    area.innerHTML = `<div class="card-swap">
+      <div style="margin-bottom:8px;">
+        <button class="btn btn-gold" onclick="speakBubbleTarget()">🔊 点我听读音，戳对泡泡</button>
+      </div>
+      <div class="bubble-wrap">${opts.map(o => `<div class="bubble" onclick="checkBubbleAns(this,'${o.c}','${target.c}')">${o.c}</div>`).join('')}</div>
+    </div>`;
     speakText(target.c);
   } else {
     const pool = state.chars.filter(x => x.p).sort(() => Math.random() - 0.5).slice(0, 4);
     const right = [...pool].sort(() => Math.random() - 0.5);
     matchFirst = null;
-    area.innerHTML = `<div class="card-swap"><div style="font-size:13px;color:var(--muted);margin-bottom:8px;">把汉字和它的拼音连起来</div>
+    area.innerHTML = `<div class="card-swap"><div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:8px;">把汉字和它的拼音连起来（从带拼音字库抽取）</div>
       <div class="match-grid">
-        <div>${pool.map(x => `<div class="match-item" data-id="${x.c}" data-side="l" onclick="pickMatch(this)">${x.c}</div>`).join('')}</div>
-        <div>${right.map(x => `<div class="match-item" data-id="${x.c}" data-side="r" onclick="pickMatch(this)">${x.p}</div>`).join('')}</div>
+        <div class="match-col">${pool.map(x => `<div class="match-item" data-id="${x.c}" data-side="l" onclick="pickMatch(this)">${x.c}</div>`).join('')}</div>
+        <div class="match-col">${right.map(x => `<div class="match-item" data-id="${x.c}" data-side="r" onclick="pickMatch(this)">${x.p}</div>`).join('')}</div>
       </div></div>`;
   }
 }
 
-function checkGameAns(pick, ans) {
+function speakBubbleTarget() { if (currentBubbleTarget) speakText(currentBubbleTarget); }
+
+function checkPinyinAns(btn, pick, ans) {
+  if (gameLocked) return;
+  const r = btn.getBoundingClientRect();
   if (pick === ans) {
-    state.coins += 3; playDing(820, 0.14); showToast('答对了！+3金币'); save();
-    setTimeout(() => startGame(currentGame), 420);
+    gameLocked = true; btn.classList.add('correct'); sfxCorrect(); burstConfetti(r.left + r.width/2, r.top + r.height/2, 24);
+    state.coins += 3; save(); showToast('🎉 答对了！+3金币');
+    addTimer(() => startGame('pinyin'), 560);
   } else {
-    playDing(240, 0.18); showToast('再试一次哦~');
+    btn.classList.add('wrong-ans'); sfxWrong(); showToast('不对哦，再听一次~'); speakText(ans);
+    setTimeout(() => btn.classList.remove('wrong-ans'), 500);
+  }
+}
+
+function checkBubbleAns(el, pick, ans) {
+  if (gameLocked) return;
+  const r = el.getBoundingClientRect();
+  if (pick === ans) {
+    gameLocked = true; el.classList.add('popped'); sfxPop(); setTimeout(sfxCorrect, 70);
+    burstConfetti(r.left + r.width/2, r.top + r.height/2, 28);
+    state.coins += 3; save(); showToast('🫧 戳中啦！+3金币');
+    addTimer(() => startGame('bubble'), 540);
+  } else {
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    sfxWrong(); showToast('不是这个泡泡哦~'); speakText(ans);
   }
 }
 
 function pickMatch(el) {
-  if (!matchFirst) { matchFirst = el; el.classList.add('selected'); return; }
+  if (gameLocked || el.classList.contains('done')) return;
+  if (!matchFirst) { matchFirst = el; el.classList.add('selected'); sfxTap(); if (el.dataset.side === 'l') speakText(el.dataset.id); return; }
+  if (matchFirst === el) { el.classList.remove('selected'); matchFirst = null; return; }
   if (matchFirst.dataset.side === el.dataset.side) {
-    matchFirst.classList.remove('selected'); matchFirst = el; el.classList.add('selected'); return;
+    matchFirst.classList.remove('selected'); matchFirst = el; el.classList.add('selected'); sfxTap(); return;
   }
+  const r = el.getBoundingClientRect();
   if (matchFirst.dataset.id === el.dataset.id) {
     matchFirst.classList.add('done'); el.classList.add('done'); matchFirst.classList.remove('selected');
-    playDing(800, 0.12); state.coins += 2; save(); matchFirst = null;
+    sfxCorrect(); burstConfetti(r.left + r.width/2, r.top + r.height/2, 16);
+    state.coins += 2; save(); matchFirst = null;
     if (!document.querySelector('.match-item:not(.done)')) {
-      showToast('🎉 连连看通关！+10金币'); state.coins += 10; save(); setTimeout(() => startGame('match'), 650);
+      gameLocked = true; sfxWin(); burstConfetti(window.innerWidth/2, window.innerHeight/2, 46);
+      showToast('🎉 连连看通关！+10金币'); state.coins += 10; save(); addTimer(() => startGame('match'), 780);
     }
   } else {
-    playDing(240, 0.16); matchFirst.classList.remove('selected'); matchFirst = null; showToast('配对不对哦');
+    sfxWrong(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    matchFirst.classList.remove('selected'); matchFirst = null; showToast('配对不对哦');
   }
 }
 
-/* Batch Import */
+/* OCR */
+function loadTesseract() {
+  return new Promise((resolve, reject) => {
+    if (window.Tesseract) return resolve(window.Tesseract);
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = () => resolve(window.Tesseract); s.onerror = () => reject(new Error('load fail')); document.head.appendChild(s);
+  });
+}
+async function handleOcrFile(e) {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  const preview = document.getElementById('ocrPreview'), status = document.getElementById('ocrStatus');
+  preview.src = URL.createObjectURL(file); preview.style.display = 'inline-block';
+  status.textContent = '⏳ 正在加载中文识别引擎，首次约需 5-15 秒...';
+  try {
+    const T = await loadTesseract();
+    const res = await T.recognize(file, 'chi_sim', { logger: m => { if (m.status === 'recognizing text') status.textContent = `⏳ 正在识别汉字：${Math.round((m.progress || 0) * 100)}%`; } });
+    const hanzi = ((res && res.data && res.data.text) || '').match(/[\u4e00-\u9fa5]/g)?.join('') || '';
+    if (!hanzi) { status.textContent = '未识别到清晰汉字，请换一张更清晰的图片'; return; }
+    const ta = document.getElementById('importText'); ta.value = (ta.value ? ta.value + '\n' : '') + hanzi;
+    status.textContent = `✅ 识别完成！共提取 ${hanzi.length} 个汉字，已自动去重入库`;
+    batchImport();
+  } catch(err) { status.textContent = '识别引擎加载失败，请检查网络或直接粘贴导入'; }
+  e.target.value = '';
+}
 function batchImport() {
   const txt = document.getElementById('importText').value || '';
   const hanzi = txt.match(/[\u4e00-\u9fa5]/g) || [];
-  const exist = new Set(state.chars.map(x => x.c));
-  let added = 0;
-  hanzi.forEach(c => {
-    if (!exist.has(c)) {
-      exist.add(c);
-      state.chars.push({ c, p: '', w: '', ok: 0, wrong: false });
-      added++;
-    }
-  });
-  save();
-  document.getElementById('importResult').textContent = `本次共识别 ${hanzi.length} 个汉字，新增 ${added} 个不重复新字！当前字库共 ${state.chars.length} 字。`;
-  showToast(`成功新增 ${added} 个新字`);
+  const exist = new Set(state.chars.map(x => x.c)); let added = 0;
+  hanzi.forEach(c => { if (!exist.has(c)) { exist.add(c); state.chars.push({ c, p: '', w: '', ok: 0, wrong: false }); added++; } });
+  save(); document.getElementById('importResult').textContent = `本次共识别 ${hanzi.length} 个汉字，新增 ${added} 个不重复新字！当前字库共 ${state.chars.length} 字。`;
+  if (added > 0) { sfxCorrect(); showToast(`成功新增 ${added} 个新字`); }
 }
 
 /* Settings & Sync */
-function toggleMute() {
-  state.muted = !state.muted;
-  if (state.muted) stopAllAudio();
-  document.getElementById('soundToggle').textContent = state.muted ? '🔇' : '🔊';
-  save();
-}
-function toggleTarget() { state.target = state.target === 1200 ? 1500 : 1200; save(); }
+function toggleMute() { state.muted = !state.muted; if (state.muted) stopAllAudio(); document.getElementById('soundToggle').textContent = state.muted ? '🔇' : '🔊'; save(); }
+function toggleTarget() { state.target = state.target === 1200 ? 1500 : 1200; sfxTap(); save(); }
 function updateRate(v) { state.rate = parseFloat(v); document.getElementById('rateVal').textContent = v; save(); }
 function updateVoiceMode(v) { state.voiceMode = v; stopAllAudio(); save(); }
 function updateDailySize(v) { state.dailySize = Math.max(5, Math.min(60, parseInt(v) || 20)); save(); initDailyTask(); }
 function updateRule(v) { state.masterRule = parseInt(v); save(); }
-function openSettings() { openModal('settingsModal'); }
-function openModal(id) {
-  if (id === 'trophyModal') renderTrophies();
-  document.getElementById(id).classList.add('show');
-}
+function openSettings() { sfxTap(); openModal('settingsModal'); }
+function openModal(id) { if (id === 'trophyModal') renderTrophies(); document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function switchTab(name) {
-  stopAllAudio();
+  stopAllAudio(); sfxTap();
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === name));
-  ['study','wall','wrong','game','import'].forEach(t => {
-    const pane = document.getElementById('tab-' + t);
-    pane.classList.toggle('hidden', t !== name);
-  });
+  ['study','wall','wrong','game','import'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
   if (name === 'game') startGame(currentGame);
 }
-
 function renderTrophies() {
   const m = getMasteredCount();
-  document.getElementById('trophyList').innerHTML = TROPHIES.map(t => `
-    <div class="trophy-row ${m >= t.target ? 'unlocked' : ''}">
-      <div style="font-size:24px;">${t.icon}</div>
-      <div style="flex:1;"><strong>${t.name}</strong><div style="font-size:12px;color:var(--muted);">${t.desc}</div></div>
-      <div style="font-size:12px;font-weight:700;color:${m >= t.target ? 'var(--primary)' : 'var(--muted)'};">${m >= t.target ? '已获得' : '未解锁'}</div>
-    </div>`).join('');
-  document.getElementById('shopList').innerHTML = SHOP_ITEMS.map(s => `
-    <div class="shop-row">
-      <div>${s.icon} <strong>${s.name}</strong></div>
-      <button class="btn btn-gold btn-sm" onclick="buyReward('${s.name}',${s.cost})">${s.cost} 🪙</button>
-    </div>`).join('');
+  document.getElementById('trophyList').innerHTML = TROPHIES.map(t => `<div class="trophy-row ${m >= t.target ? 'unlocked' : ''}"><div style="font-size:26px;">${t.icon}</div><div style="flex:1;"><strong>${t.name}</strong><div style="font-size:12px;color:var(--muted);">${t.desc}</div></div><div style="font-size:12px;font-weight:800;color:${m >= t.target ? 'var(--primary-dark)' : 'var(--muted)'};">${m >= t.target ? '已获得' : '未解锁'}</div></div>`).join('');
+  document.getElementById('shopList').innerHTML = SHOP_ITEMS.map(s => `<div class="shop-row"><div>${s.icon} <strong>${s.name}</strong></div><button class="btn btn-gold btn-sm" onclick="buyReward('${s.name}',${s.cost})">${s.cost} 🪙</button></div>`).join('');
 }
 function buyReward(name, cost) {
-  if (state.coins < cost) return showToast('金币还不够哦，再多认几个字吧！');
-  state.coins -= cost; save(); renderTrophies(); showToast(`🎉 兑换成功：${name}`);
+  if (state.coins < cost) { sfxWrong(); return showToast('金币还不够哦，再多认几个字吧！'); }
+  state.coins -= cost; save(); renderTrophies(); sfxWin(); burstConfetti(window.innerWidth/2, window.innerHeight/2, 36); showToast(`🎉 兑换成功：${name}`);
 }
-
 function exportProgress() {
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-  document.getElementById('syncBox').value = code;
-  navigator.clipboard?.writeText(code).catch(()=>{});
-  showToast('进度码已生成并复制');
+  document.getElementById('syncBox').value = code; navigator.clipboard?.writeText(code).catch(()=>{}); showToast('进度码已生成并复制');
 }
 function importProgress() {
-  const code = document.getElementById('syncBox').value.trim();
-  if (!code) return showToast('请先粘贴进度码');
+  const code = document.getElementById('syncBox').value.trim(); if (!code) return showToast('请先粘贴进度码');
   try {
-    state = JSON.parse(decodeURIComponent(escape(atob(code))));
-    save(); initDailyTask(); closeModal('settingsModal'); showToast('进度已成功同步！');
-  } catch(e) { showToast('进度码格式有误'); }
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
+    if (!parsed || !Array.isArray(parsed.chars)) throw new Error('bad');
+    state = Object.assign(state, parsed);
+    save(); initDailyTask(); closeModal('settingsModal'); sfxCorrect(); showToast('进度已成功同步！');
+  } catch(e) { sfxWrong(); showToast('进度码格式有误'); }
 }
-function resetAll() {
-  if (!confirm('确定要清空所有学习进度吗？')) return;
-  localStorage.removeItem('xzk_state_v2'); location.reload();
-}
+function resetAll() { if (!confirm('确定要清空所有学习进度吗？')) return; localStorage.removeItem('xzk_state_v2'); location.reload(); }
 
 init();
 </script>
