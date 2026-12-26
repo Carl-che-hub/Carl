@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>小字库 · 识字成长墙</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
 <style>
   :root {
     --bg: #fff8ee;
@@ -40,7 +41,6 @@
   .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 20px; }
   #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
 
-  /* Header (防换行重叠优化) */
   .header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
   .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
   .logo {
@@ -71,7 +71,6 @@
   }
   .icon-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 #e7d7bf; }
 
-  /* Progress Card */
   .progress-card {
     background: rgba(255,255,255,0.95);
     border: 2px solid var(--border);
@@ -130,7 +129,6 @@
   @keyframes bubblePop { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.28); opacity: 0.9; } 100% { transform: scale(1.55); opacity: 0; } }
   .shake { animation: shakeX 0.42s ease; }
 
-  /* Study Tianzige Card */
   .study-card { text-align: center; padding: 20px 16px 24px; }
   .card-swap { animation: popIn 0.32s var(--bounce); }
   .status-badge { display: inline-block; font-size: 12px; padding: 4px 12px; border-radius: 99px; background: #fef3c7; color: #b45309; margin-bottom: 6px; font-weight: 800; border: 1px solid #fde68a; }
@@ -163,7 +161,6 @@
   .study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .next-wrap { margin-top: 12px; }
 
-  /* Wall */
   .wall-search { width: 100%; padding: 10px 14px; border-radius: 14px; border: 2px solid #e7dac6; background: #fffcf7; font-size: 14px; margin-bottom: 10px; outline: none; }
   .wall-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
   .wall-tools .btn-active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); box-shadow: 0 3px 0 #a7f3d0; }
@@ -182,7 +179,6 @@
   .tile.wrong::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px #fff; }
   .load-more-wrap { text-align: center; margin-top: 14px; }
 
-  /* Games */
   .game-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
   .game-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
   .opt-btn { padding: 16px; font-size: 20px; border-radius: 18px; }
@@ -240,9 +236,10 @@
   .modal { background: #fff; border-radius: 26px; padding: 22px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; transform: translateY(18px) scale(0.95); transition: transform 0.28s var(--bounce); border: 2px solid var(--border); }
   .modal-mask.show .modal { transform: translateY(0) scale(1); }
   .modal h3 { margin: 0 0 14px; font-size: 18px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
-  textarea, input[type="text"], input[type="number"], select { width: 100%; padding: 11px 13px; border: 2px solid #e7dac6; border-radius: 14px; font-size: 14px; font-family: inherit; outline: none; background: #fffcf7; }
+  textarea, input[type="text"], input[type="number"], input[type="password"], select { width: 100%; padding: 11px 13px; border: 2px solid #e7dac6; border-radius: 14px; font-size: 14px; font-family: inherit; outline: none; background: #fffcf7; }
+  .xf-box { background: #eff6ff; border: 2px solid #bfdbfe; border-radius: 16px; padding: 12px; margin-bottom: 14px; }
+  .xf-box label { display: block; font-size: 12.5px; font-weight: 800; color: #1e40af; margin-top: 6px; margin-bottom: 3px; }
 
-  /* Toast 移到导航栏上方，避免遮挡顶部金币 */
   .toast {
     position: fixed; bottom: 88px; left: 50%;
     transform: translateX(-50%) translateY(14px);
@@ -304,7 +301,7 @@
         <div class="pinyin" id="charPinyin">fēng</div>
         <div class="big-char" id="charDisplay" onclick="speakCurrent(true)">风</div>
         <div style="margin-bottom:8px;">
-          <button class="btn btn-gold btn-sm" onclick="speakCurrent(true)">🔊 标准读一读</button>
+          <button class="btn btn-gold btn-sm" onclick="speakCurrent(true)">🔊 播音读一读</button>
         </div>
         <div class="words-box" id="charWords"></div>
         <div class="study-actions" id="studyBtns">
@@ -400,19 +397,30 @@
 <!-- Settings Modal -->
 <div class="modal-mask" id="settingsModal">
   <div class="modal">
-    <h3><span>⚙️ 设置与同步</span><button class="icon-btn" onclick="closeModal('settingsModal')">✕</button></h3>
-    <div style="margin-bottom:14px;">
-      <label style="font-size:13px;font-weight:800;">🎙️ 发音引擎</label>
-      <select id="voiceModeSelect" style="margin-top:6px;" onchange="updateVoiceMode(this.value)">
-        <option value="native">手机自带中文语音（最稳推荐）</option>
-        <option value="online">在线语音优先（失败自动切手机）</option>
+    <h3><span>⚙️ 设置与讯飞播音员</span><button class="icon-btn" onclick="closeModal('settingsModal')">✕</button></h3>
+
+    <div class="xf-box">
+      <div style="font-weight:900;font-size:13.5px;color:#1d4ed8;margin-bottom:4px;">🎙️ 讯飞播音员语音（仅保存在本机）</div>
+      <label>APPID</label>
+      <input type="text" id="xfAppId" placeholder="粘贴讯飞 APPID" oninput="saveXfConfig()">
+      <label>APISecret</label>
+      <input type="password" id="xfSecret" placeholder="粘贴讯飞 APISecret" oninput="saveXfConfig()">
+      <label>APIKey</label>
+      <input type="password" id="xfKey" placeholder="粘贴讯飞 APIKey" oninput="saveXfConfig()">
+      <label>播音员音色</label>
+      <select id="xfVoice" onchange="saveXfConfig()">
+        <option value="x4_xiaoyan">讯飞小燕（标准播音女声，推荐）</option>
+        <option value="x4_yezi">讯飞小露（温柔甜美女声）</option>
+        <option value="aisjiuxu">讯飞许久（稳重播音男声）</option>
       </select>
+      <div id="xfBadge" style="font-size:11.5px;color:#1e40af;margin-top:6px;font-weight:700;">填好三项信息后自动启用讯飞播音员</div>
     </div>
+
     <div style="margin-bottom:14px;">
       <label style="font-size:13px;font-weight:800;">🔊 朗读语速：<span id="rateVal">0.95</span>x（实时生效）</label>
       <input type="range" id="rateSlider" min="0.6" max="1.25" step="0.05" value="0.95" style="width:100%;margin-top:6px;" oninput="updateRate(this.value)">
       <div style="margin-top:6px;text-align:right;">
-        <button class="btn btn-gold btn-sm" onclick="speakText('大风吹，小草弯')">🔊 试听当前语速</button>
+        <button class="btn btn-gold btn-sm" onclick="speakText('大风吹，小草弯，小鸟飞上天。')">🔊 试听播音员语音</button>
       </div>
     </div>
     <div style="margin-bottom:14px;">
@@ -499,33 +507,26 @@ const SHOP_ITEMS = [
 
 let state = {
   chars: [], coins: 0, target: 1200, dailySize: 20, masterRule: 3,
-  rate: 0.95, voiceMode: 'native', muted: false, showPinyin: true,
-  wallFilter: 'all', quickGray: false
+  rate: 0.95, muted: false, showPinyin: true,
+  wallFilter: 'all', quickGray: false,
+  xfAppId: '', xfSecret: '', xfKey: '', xfVoice: 'x4_xiaoyan'
 };
 let dailyQueue = [], dailyIdx = 0, currentGame = 'pinyin', matchFirst = null, currentBubbleTarget = '';
-let gameLocked = false;
-let wallLimit = 200;
-let currentAudio = null, speakToken = 0, pendingTimers = [];
+let gameLocked = false, wallLimit = 200;
+let currentAudio = null, currentWs = null, speakToken = 0, pendingTimers = [];
+const audioCache = new Map();
 
-function clearTimers() {
-  while (pendingTimers.length) clearTimeout(pendingTimers.pop());
-}
+function clearTimers() { while (pendingTimers.length) clearTimeout(pendingTimers.pop()); }
 function addTimer(fn, ms) {
-  const id = setTimeout(() => {
-    pendingTimers = pendingTimers.filter(t => t !== id);
-    fn();
-  }, ms);
-  pendingTimers.push(id);
-  return id;
+  const id = setTimeout(() => { pendingTimers = pendingTimers.filter(t => t !== id); fn(); }, ms);
+  pendingTimers.push(id); return id;
 }
 
-/* Confetti FX */
 const fxCanvas = document.getElementById('fxCanvas');
 const fxCtx = fxCanvas.getContext('2d');
 let particles = [], fxRunning = false;
 function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
 window.addEventListener('resize', resizeFx); resizeFx();
-
 function burstConfetti(x, y, count = 26) {
   const colors = ['#10b981','#f59e0b','#3b82f6','#ec4899','#a855f7','#f43f5e','#fde047'];
   for (let i = 0; i < count; i++) {
@@ -539,19 +540,16 @@ function burstConfetti(x, y, count = 26) {
   if (!fxRunning) requestAnimationFrame(tickFx);
 }
 function tickFx() {
-  fxRunning = true;
-  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  fxRunning = true; fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
   particles = particles.filter(p => p.life > 0);
   particles.forEach(p => {
     p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life -= p.decay; p.rot += 6;
     fxCtx.save(); fxCtx.globalAlpha = p.life; fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot * Math.PI / 180);
-    fxCtx.fillStyle = p.color; fxCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.7);
-    fxCtx.restore();
+    fxCtx.fillStyle = p.color; fxCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.7); fxCtx.restore();
   });
   if (particles.length) requestAnimationFrame(tickFx); else fxRunning = false;
 }
 
-/* 鲜明高音量反馈音效 */
 let audioCtx = null;
 function getAudioCtx() {
   audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -578,10 +576,33 @@ function sfxWin() { playTone(523.25, 0, 0.12, 'triangle', 0.3); playTone(659.25,
 function sfxTap() { playTone(520, 0, 0.06, 'sine', 0.16); }
 
 function stopAllAudio() {
-  speakToken++;
-  clearTimers();
-  if (currentAudio) { try { currentAudio.pause(); currentAudio.src = ''; } catch(e){} currentAudio = null; }
+  speakToken++; clearTimers();
+  if (currentWs) { try { currentWs.close(); } catch(e){} currentWs = null; }
+  if (currentAudio) { try { currentAudio.pause(); } catch(e){} currentAudio = null; }
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+}
+
+function updateXfBadge() {
+  const b = document.getElementById('xfBadge');
+  if (!b) return;
+  if (state.xfAppId && state.xfSecret && state.xfKey) {
+    const names = { x4_xiaoyan: '讯飞小燕', x4_yezi: '讯飞小露', aisjiuxu: '讯飞许久' };
+    b.textContent = `✅ 已启用讯飞播音员：${names[state.xfVoice] || state.xfVoice}`;
+    b.style.color = '#059669';
+  } else {
+    b.textContent = '填好 APPID、APISecret、APIKey 后自动启用';
+    b.style.color = '#1e40af';
+  }
+}
+
+function saveXfConfig() {
+  state.xfAppId = (document.getElementById('xfAppId').value || '').trim();
+  state.xfSecret = (document.getElementById('xfSecret').value || '').trim();
+  state.xfKey = (document.getElementById('xfKey').value || '').trim();
+  state.xfVoice = document.getElementById('xfVoice').value || 'x4_xiaoyan';
+  audioCache.clear();
+  updateXfBadge();
+  save();
 }
 
 function init() {
@@ -595,17 +616,7 @@ function init() {
   if (!state.chars || state.chars.length === 0) {
     state.chars = SEED_DATA.map(([c, p, w]) => ({ c, p, w, ok: 0, wrong: false }));
   }
-  // 把旧版偏慢的默认值升级到更自然的语速与最稳模式
-  if (!state.v5Migrated) {
-    if ((state.rate || 0) <= 0.76) state.rate = 0.95;
-    state.voiceMode = 'native';
-    state.v5Migrated = true;
-    try { localStorage.setItem('xzk_state_v2', JSON.stringify(state)); } catch(e){}
-  }
-
   const xi = state.chars.find(x => x.c === '西'); if (xi && xi.p === 'xi') xi.p = 'xī';
-
-  // 自动核实并修正多音字读音与组词不匹配的问题
   const POLYPHONE_FIX = {
     '的': { p: 'de', w: '我的,你的' },
     '地': { p: 'de', w: '慢慢地,轻轻地' },
@@ -616,26 +627,22 @@ function init() {
     '行': { p: 'xíng', w: '行走,不行' }
   };
   state.chars.forEach(item => {
-    if (POLYPHONE_FIX[item.c]) {
-      item.p = POLYPHONE_FIX[item.c].p;
-      item.w = POLYPHONE_FIX[item.c].w;
-    }
+    if (POLYPHONE_FIX[item.c]) { item.p = POLYPHONE_FIX[item.c].p; item.w = POLYPHONE_FIX[item.c].w; }
   });
 
   document.getElementById('rateSlider').value = state.rate || 0.95;
   document.getElementById('rateVal').textContent = state.rate || 0.95;
-  document.getElementById('voiceModeSelect').value = state.voiceMode || 'native';
   document.getElementById('dailyInput').value = state.dailySize;
   document.getElementById('ruleSelect').value = String(state.masterRule);
   document.getElementById('soundToggle').textContent = state.muted ? '🔇' : '🔊';
-  initDailyTask();
-  updateFilterBtnStyles();
-  updateUI();
+  document.getElementById('xfAppId').value = state.xfAppId || '';
+  document.getElementById('xfSecret').value = state.xfSecret || '';
+  document.getElementById('xfKey').value = state.xfKey || '';
+  document.getElementById('xfVoice').value = state.xfVoice || 'x4_xiaoyan';
+  updateXfBadge();
+  initDailyTask(); updateFilterBtnStyles(); updateUI();
 }
-function save() {
-  try { localStorage.setItem('xzk_state_v2', JSON.stringify(state)); } catch(e){}
-  updateUI();
-}
+function save() { try { localStorage.setItem('xzk_state_v2', JSON.stringify(state)); } catch(e){} updateUI(); }
 function getMasteredCount() { return state.chars.filter(x => x.ok >= state.masterRule).length; }
 
 function updateUI() {
@@ -658,12 +665,23 @@ function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function cleanSpeakText(t) { return String(t || '').replace(/[^\u4e00-\u9fa5，。！？、]/g, '').trim(); }
+
+/* 讯飞 WebSocket 鉴权 URL 生成 */
+function getXfWsUrl() {
+  const host = 'tts-api.xfyun.cn';
+  const date = new Date().toUTCString();
+  const signatureOrigin = `host: ${host}\ndate: ${date}\nGET /v2/tts HTTP/1.1`;
+  const signatureSha = CryptoJS.HmacSHA256(signatureOrigin, state.xfSecret);
+  const signature = CryptoJS.enc.Base64.stringify(signatureSha);
+  const authOrigin = `api_key="${state.xfKey}", algorithm="hmac-sha256", headers="host date request-line", signature="${signature}"`;
+  const authorization = btoa(authOrigin);
+  return `wss://${host}/v2/tts?authorization=${encodeURIComponent(authorization)}&date=${encodeURIComponent(date)}&host=${encodeURIComponent(host)}`;
 }
 
-function cleanSpeakText(t) { return String(t || '').replace(/[^\u4e00-\u9fa5]/g, '').trim(); }
-
-/* 最终稳定版语音引擎：原生优先 + 在线兜底，绝不弹出“网络暂未加载出语音” */
+/* 核心语音引擎：讯飞播音员优先 + 缓存秒播 + 手机原生兜底 */
 function speakText(rawText, onDone) {
   if (state.muted) return;
   const text = cleanSpeakText(rawText);
@@ -673,77 +691,108 @@ function speakText(rawText, onDone) {
   const myToken = speakToken;
   const rate = Math.max(0.6, Math.min(1.25, parseFloat(state.rate) || 0.95));
 
-  const tryNative = (fallbackToOnline) => {
-    if (myToken !== speakToken) return;
-    if (!('speechSynthesis' in window)) {
-      if (fallbackToOnline) tryOnline(0);
-      return;
-    }
+  const playNative = () => {
+    if (myToken !== speakToken || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       window.speechSynthesis.resume();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-CN';
-      u.rate = rate;
-      u.pitch = 1.05;
-      u.volume = 1.0;
-
+      u.lang = 'zh-CN'; u.rate = rate; u.pitch = 1.05; u.volume = 1.0;
       const voices = window.speechSynthesis.getVoices() || [];
-      const zhVoices = voices.filter(v => /zh[-_]?CN|cmn/i.test(v.lang));
-      if (zhVoices.length > 0) {
-        u.voice = zhVoices.find(v => /xiaoxiao|huihui|yaoyao|ting|sin-ji|mei-jia|google|microsoft|natural|online/i.test(v.name)) || zhVoices[0];
-      }
-
-      let started = false;
-      u.onstart = () => { started = true; };
+      const zh = voices.filter(v => /zh[-_]?CN|cmn/i.test(v.lang));
+      if (zh.length) u.voice = zh.find(v => /xiaoxiao|huihui|yaoyao|ting|natural|online/i.test(v.name)) || zh[0];
       u.onend = () => { if (myToken === speakToken && onDone) onDone(); };
-      u.onerror = () => { if (fallbackToOnline && myToken === speakToken) tryOnline(0); };
-
       window.speechSynthesis.speak(u);
-
-      if (fallbackToOnline) {
-        addTimer(() => {
-          if (!started && myToken === speakToken) {
-            try { window.speechSynthesis.cancel(); } catch(e){}
-            tryOnline(0);
-          }
-        }, 700);
-      }
-    } catch(e) {
-      if (fallbackToOnline) tryOnline(0);
-    }
+    } catch(e){}
   };
 
-  const tryOnline = (idx = 0) => {
+  if (!state.xfAppId || !state.xfSecret || !state.xfKey || typeof CryptoJS === 'undefined') {
+    playNative();
+    return;
+  }
+
+  const playBase64Mp3 = (b64Url) => {
     if (myToken !== speakToken) return;
-    const urls = [
-      `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2&le=zh`,
-      `https://fanyi.baidu.com/gettts?lan=zh&text=${encodeURIComponent(text)}&spd=${Math.max(2, Math.min(7, Math.round(rate * 5)))}&source=web`
-    ];
-    if (idx >= urls.length) {
-      tryNative(false);
-      return;
-    }
-    const audio = new Audio();
-    audio.referrerPolicy = 'no-referrer';
-    audio.preload = 'auto';
-    audio.src = urls[idx];
-    audio.defaultPlaybackRate = rate;
-    audio.playbackRate = rate;
-    if ('preservesPitch' in audio) audio.preservesPitch = true;
+    const audio = new Audio(b64Url);
     currentAudio = audio;
-    let settled = false;
-    const fail = () => { if (settled || myToken !== speakToken) return; settled = true; tryOnline(idx + 1); };
-    audio.onloadedmetadata = () => { if (myToken === speakToken) audio.playbackRate = rate; };
-    audio.onended = () => { if (settled || myToken !== speakToken) return; settled = true; currentAudio = null; if (onDone) onDone(); };
-    audio.onerror = fail;
-    const p = audio.play();
-    if (p && p.catch) p.catch(fail);
-    addTimer(() => { if (!settled && myToken === speakToken && audio.readyState < 2) fail(); }, 1800);
+    audio.onended = () => { if (myToken === speakToken) { currentAudio = null; if (onDone) onDone(); } };
+    audio.onerror = () => { if (myToken === speakToken) playNative(); };
+    audio.play().catch(() => { if (myToken === speakToken) playNative(); });
   };
 
-  if (state.voiceMode === 'online') tryOnline(0);
-  else tryNative(true);
+  const xfSpeed = Math.max(10, Math.min(90, Math.round((rate - 0.5) * 100)));
+  const cacheKey = `${state.xfVoice}|${xfSpeed}|${text}`;
+  if (audioCache.has(cacheKey)) {
+    playBase64Mp3(audioCache.get(cacheKey));
+    return;
+  }
+
+  try {
+    const ws = new WebSocket(getXfWsUrl());
+    currentWs = ws;
+    const chunks = [];
+    let failed = false;
+
+    ws.onopen = () => {
+      if (myToken !== speakToken) { ws.close(); return; }
+      const textB64 = btoa(unescape(encodeURIComponent(text)));
+      const params = {
+        common: { app_id: state.xfAppId },
+        business: {
+          aue: 'lame',
+          sfl: 1,
+          auf: 'audio/L16;rate=16000',
+          vcn: state.xfVoice || 'x4_xiaoyan',
+          speed: xfSpeed,
+          volume: 85,
+          pitch: 50,
+          tte: 'UTF8'
+        },
+        data: { status: 2, text: textB64 }
+      };
+      ws.send(JSON.stringify(params));
+    };
+
+    ws.onmessage = (e) => {
+      if (myToken !== speakToken) return;
+      try {
+        const res = JSON.parse(e.data);
+        if (res.code !== 0) {
+          failed = true;
+          ws.close();
+          playNative();
+          return;
+        }
+        if (res.data && res.data.audio) {
+          const bin = atob(res.data.audio);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          chunks.push(bytes);
+        }
+        if (res.data && res.data.status === 2) {
+          ws.close();
+          currentWs = null;
+          if (!failed && chunks.length) {
+            const blob = new Blob(chunks, { type: 'audio/mpeg' });
+            const url = URL.createObjectURL(blob);
+            audioCache.set(cacheKey, url);
+            playBase64Mp3(url);
+          } else {
+            playNative();
+          }
+        }
+      } catch(err) {
+        failed = true;
+        playNative();
+      }
+    };
+
+    ws.onerror = () => {
+      if (myToken === speakToken && !failed) { failed = true; playNative(); }
+    };
+  } catch (err) {
+    playNative();
+  }
 }
 
 function speakCurrent(withWords = false) {
@@ -816,12 +865,8 @@ function goNextStudy() {
 
 function togglePinyin() { state.showPinyin = !state.showPinyin; document.getElementById('pyBtnText').textContent = state.showPinyin ? '隐藏拼音' : '显示拼音'; renderStudy(); }
 
-/* Wall with Search & Pagination (支持全部 1500+ 字) */
 function updateFilterBtnStyles() {
-  ['all','new','learning','mastered'].forEach(f => {
-    const b = document.getElementById('wf-' + f);
-    if (b) b.classList.toggle('btn-active', state.wallFilter === f);
-  });
+  ['all','new','learning','mastered'].forEach(f => { const b = document.getElementById('wf-' + f); if (b) b.classList.toggle('btn-active', state.wallFilter === f); });
 }
 function setWallFilter(f) { state.wallFilter = f; wallLimit = 200; sfxTap(); updateFilterBtnStyles(); renderWall(); }
 function resetWallLimitAndRender() { wallLimit = 200; renderWall(); }
@@ -839,10 +884,8 @@ function renderWall() {
   if (state.wallFilter === 'new') list = list.filter(x => x.ok === 0);
   if (state.wallFilter === 'learning') list = list.filter(x => x.ok > 0 && x.ok < state.masterRule);
   if (state.wallFilter === 'mastered') list = list.filter(x => x.ok >= state.masterRule);
-
   const hint = document.getElementById('wallHint');
   if (hint) hint.textContent = `当前筛选共 ${list.length} 字（已显示 ${Math.min(wallLimit, list.length)} 字）。点字发音，开「快速点灰」可直接置灰。`;
-
   grid.innerHTML = ''; const frag = document.createDocumentFragment();
   list.slice(0, wallLimit).forEach(x => {
     const d = document.createElement('div');
@@ -870,13 +913,11 @@ function renderWrong() {
 }
 function reviewWrongInStudy() { if (!state.chars.some(x => x.wrong)) return showToast('目前没有错题哦'); initDailyTask(true); switchTab('study'); }
 
-/* Games with anti-double-tap lock */
 function startGame(type) {
   stopAllAudio(); gameLocked = false; currentGame = type;
   ['pinyin','bubble','match'].forEach(t => { const b = document.getElementById('gt-' + t); if (b) b.className = t === type ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-soft'; });
   const area = document.getElementById('gameArea');
   if (state.chars.length < 4) { area.innerHTML = '字库至少需要4个字'; return; }
-
   if (type === 'pinyin') {
     const pool = state.chars.filter(x => x.p);
     const target = pool[Math.floor(Math.random() * pool.length)] || state.chars[0];
@@ -892,9 +933,7 @@ function startGame(type) {
     const target = opts[Math.floor(Math.random() * opts.length)];
     currentBubbleTarget = target.c;
     area.innerHTML = `<div class="card-swap">
-      <div style="margin-bottom:8px;">
-        <button class="btn btn-gold" onclick="speakBubbleTarget()">🔊 点我听读音，戳对泡泡</button>
-      </div>
+      <div style="margin-bottom:8px;"><button class="btn btn-gold" onclick="speakBubbleTarget()">🔊 点我听读音，戳对泡泡</button></div>
       <div class="bubble-wrap">${opts.map(o => `<div class="bubble" onclick="checkBubbleAns(this,'${o.c}','${target.c}')">${o.c}</div>`).join('')}</div>
     </div>`;
     speakText(target.c);
@@ -902,50 +941,36 @@ function startGame(type) {
     const pool = state.chars.filter(x => x.p).sort(() => Math.random() - 0.5).slice(0, 4);
     const right = [...pool].sort(() => Math.random() - 0.5);
     matchFirst = null;
-    area.innerHTML = `<div class="card-swap"><div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:8px;">把汉字和它的拼音连起来（从带拼音字库抽取）</div>
+    area.innerHTML = `<div class="card-swap"><div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:8px;">把汉字和它的拼音连起来</div>
       <div class="match-grid">
         <div class="match-col">${pool.map(x => `<div class="match-item" data-id="${x.c}" data-side="l" onclick="pickMatch(this)">${x.c}</div>`).join('')}</div>
         <div class="match-col">${right.map(x => `<div class="match-item" data-id="${x.c}" data-side="r" onclick="pickMatch(this)">${x.p}</div>`).join('')}</div>
       </div></div>`;
   }
 }
-
 function speakBubbleTarget() { if (currentBubbleTarget) speakText(currentBubbleTarget); }
-
 function checkPinyinAns(btn, pick, ans) {
   if (gameLocked) return;
   const r = btn.getBoundingClientRect();
   if (pick === ans) {
     gameLocked = true; btn.classList.add('correct'); sfxCorrect(); burstConfetti(r.left + r.width/2, r.top + r.height/2, 24);
-    state.coins += 3; save(); showToast('🎉 答对了！+3金币');
-    addTimer(() => startGame('pinyin'), 560);
-  } else {
-    btn.classList.add('wrong-ans'); sfxWrong(); showToast('不对哦，再听一次~'); speakText(ans);
-    setTimeout(() => btn.classList.remove('wrong-ans'), 500);
-  }
+    state.coins += 3; save(); showToast('🎉 答对了！+3金币'); addTimer(() => startGame('pinyin'), 560);
+  } else { btn.classList.add('wrong-ans'); sfxWrong(); showToast('不对哦，再听一次~'); speakText(ans); setTimeout(() => btn.classList.remove('wrong-ans'), 500); }
 }
-
 function checkBubbleAns(el, pick, ans) {
   if (gameLocked) return;
   const r = el.getBoundingClientRect();
   if (pick === ans) {
     gameLocked = true; el.classList.add('popped'); sfxPop(); setTimeout(sfxCorrect, 70);
     burstConfetti(r.left + r.width/2, r.top + r.height/2, 28);
-    state.coins += 3; save(); showToast('🫧 戳中啦！+3金币');
-    addTimer(() => startGame('bubble'), 540);
-  } else {
-    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-    sfxWrong(); showToast('不是这个泡泡哦~'); speakText(ans);
-  }
+    state.coins += 3; save(); showToast('🫧 戳中啦！+3金币'); addTimer(() => startGame('bubble'), 540);
+  } else { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfxWrong(); showToast('不是这个泡泡哦~'); speakText(ans); }
 }
-
 function pickMatch(el) {
   if (gameLocked || el.classList.contains('done')) return;
   if (!matchFirst) { matchFirst = el; el.classList.add('selected'); sfxTap(); if (el.dataset.side === 'l') speakText(el.dataset.id); return; }
   if (matchFirst === el) { el.classList.remove('selected'); matchFirst = null; return; }
-  if (matchFirst.dataset.side === el.dataset.side) {
-    matchFirst.classList.remove('selected'); matchFirst = el; el.classList.add('selected'); sfxTap(); return;
-  }
+  if (matchFirst.dataset.side === el.dataset.side) { matchFirst.classList.remove('selected'); matchFirst = el; el.classList.add('selected'); sfxTap(); return; }
   const r = el.getBoundingClientRect();
   if (matchFirst.dataset.id === el.dataset.id) {
     matchFirst.classList.add('done'); el.classList.add('done'); matchFirst.classList.remove('selected');
@@ -955,13 +980,9 @@ function pickMatch(el) {
       gameLocked = true; sfxWin(); burstConfetti(window.innerWidth/2, window.innerHeight/2, 46);
       showToast('🎉 连连看通关！+10金币'); state.coins += 10; save(); addTimer(() => startGame('match'), 780);
     }
-  } else {
-    sfxWrong(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-    matchFirst.classList.remove('selected'); matchFirst = null; showToast('配对不对哦');
-  }
+  } else { sfxWrong(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); matchFirst.classList.remove('selected'); matchFirst = null; showToast('配对不对哦'); }
 }
 
-/* OCR */
 function loadTesseract() {
   return new Promise((resolve, reject) => {
     if (window.Tesseract) return resolve(window.Tesseract);
@@ -994,11 +1015,9 @@ function batchImport() {
   if (added > 0) { sfxCorrect(); showToast(`成功新增 ${added} 个新字`); }
 }
 
-/* Settings & Sync */
 function toggleMute() { state.muted = !state.muted; if (state.muted) stopAllAudio(); document.getElementById('soundToggle').textContent = state.muted ? '🔇' : '🔊'; save(); }
 function toggleTarget() { state.target = state.target === 1200 ? 1500 : 1200; sfxTap(); save(); }
 function updateRate(v) { state.rate = parseFloat(v); document.getElementById('rateVal').textContent = v; save(); }
-function updateVoiceMode(v) { state.voiceMode = v; stopAllAudio(); save(); }
 function updateDailySize(v) { state.dailySize = Math.max(5, Math.min(60, parseInt(v) || 20)); save(); initDailyTask(); }
 function updateRule(v) { state.masterRule = parseInt(v); save(); }
 function openSettings() { sfxTap(); openModal('settingsModal'); }
@@ -1029,6 +1048,11 @@ function importProgress() {
     const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
     if (!parsed || !Array.isArray(parsed.chars)) throw new Error('bad');
     state = Object.assign(state, parsed);
+    document.getElementById('xfAppId').value = state.xfAppId || '';
+    document.getElementById('xfSecret').value = state.xfSecret || '';
+    document.getElementById('xfKey').value = state.xfKey || '';
+    document.getElementById('xfVoice').value = state.xfVoice || 'x4_xiaoyan';
+    updateXfBadge();
     save(); initDailyTask(); closeModal('settingsModal'); sfxCorrect(); showToast('进度已成功同步！');
   } catch(e) { sfxWrong(); showToast('进度码格式有误'); }
 }
