@@ -104,6 +104,7 @@
   .progress-bar { height: 12px; background: #f3eadc; border-radius: 99px; overflow: hidden; padding: 2px; }
   .progress-fill { height: 100%; background: linear-gradient(90deg, #6ee7b7, #10b981, #059669); width: 0%; transition: width 0.65s var(--bounce); border-radius: 99px; }
   .target-tag { background: var(--primary-soft); color: var(--primary-dark); padding: 2px 9px; border-radius: 99px; font-weight: 800; cursor: pointer; font-size: 12px; border: 1px solid #a7f3d0; }
+  .streak-tag { background: #fff7ed; color: #c2410c; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 800; border: 1px solid #fed7aa; }
 
   .card {
     background: var(--card);
@@ -188,7 +189,7 @@
   .study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 380px; }
   .next-wrap { margin-top: 10px; width: 100%; max-width: 380px; }
 
-  /* Tablet Landscape Split Layout (横屏不滚屏) */
+  /* Tablet Landscape Split Layout */
   @media (min-width: 760px) {
     .container { max-width: 960px; padding: 14px 20px; }
     .study-layout { flex-direction: row; align-items: center; justify-content: space-around; gap: 28px; padding: 6px 12px 10px; }
@@ -221,7 +222,8 @@
   .load-more-wrap { text-align: center; margin-top: 14px; }
 
   /* Games */
-  .game-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .game-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .game-status-bar { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 24px; margin-bottom: 6px; font-size: 13px; font-weight: 800; color: var(--accent-dark); }
   .game-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px auto 0; max-width: 440px; }
   .opt-btn { padding: 18px; font-size: 22px; border-radius: 18px; }
   .opt-btn.correct { background: linear-gradient(180deg, #34d399, #10b981) !important; color: #fff !important; border-color: #059669 !important; box-shadow: 0 4px 0 #059669 !important; transform: scale(1.05); }
@@ -255,8 +257,8 @@
   .match-item.selected { border-color: var(--sky); background: #eff6ff; color: #1d4ed8; box-shadow: 0 4px 0 #93c5fd; transform: translateY(-2px) scale(1.03); }
   .match-item.done { opacity: 0.25; transform: scale(0.9); pointer-events: none; background: #dcfce7; border-color: #86efac; box-shadow: none; }
 
-  .game-next-bar { margin-top: 16px; display: none; justify-content: center; }
-  .game-next-bar.show { display: flex; animation: popIn 0.28s var(--bounce); }
+  .game-next-bar { margin-top: 14px; display: none; justify-content: center; }
+  .game-next-bar.show { display: flex; animation: popIn 0.24s var(--bounce); }
 
   /* Nav */
   .nav {
@@ -283,7 +285,6 @@
   .xf-box { background: #eff6ff; border: 2px solid #bfdbfe; border-radius: 16px; padding: 12px; margin-bottom: 14px; }
   .xf-box label { display: block; font-size: 12.5px; font-weight: 800; color: #1e40af; margin-top: 6px; margin-bottom: 3px; }
 
-  /* Celebration Overlay */
   .celeb-box { text-align: center; padding: 10px 4px; }
   .celeb-ico { font-size: 64px; margin-bottom: 8px; animation: petBounce 1.2s infinite; }
   .celeb-title { font-size: 22px; font-weight: 900; color: var(--primary-dark); margin-bottom: 6px; }
@@ -336,7 +337,10 @@
     <div class="progress-main">
       <div class="progress-row">
         <div>已掌握 <strong id="masteredCount">0</strong> / <span class="target-tag" onclick="toggleTarget()">目标 <span id="targetCount">1200</span> 字 ⇄</span></div>
-        <div>字库 <strong id="totalCount">0</strong> · 错题 <strong id="wrongCount" style="color:var(--danger)">0</strong></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="streak-tag" id="streakBadge">🔥 打卡 0 天</span>
+          <span>字库 <strong id="totalCount">0</strong> · 错题 <strong id="wrongCount" style="color:var(--danger)">0</strong></span>
+        </div>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
     </div>
@@ -420,7 +424,8 @@
         <button class="btn btn-sm btn-soft" id="gt-pinyin" onclick="startGame('pinyin')">🔤 拼音测试</button>
         <button class="btn btn-sm btn-soft" id="gt-match" onclick="startGame('match')">🧩 汉字连连看</button>
       </div>
-      <div id="gameArea" style="text-align:center;padding:6px 0;"></div>
+      <div class="game-status-bar" id="gameStatusBar"></div>
+      <div id="gameArea" style="text-align:center;padding:4px 0;"></div>
       <div class="game-next-bar" id="gameNextBar">
         <button class="btn btn-sky" style="min-width:200px;" onclick="startGame(currentGame)">下一题 ▶</button>
       </div>
@@ -479,7 +484,7 @@
       <label style="font-size:13px;font-weight:800;">🔊 朗读语速：<span id="rateVal">0.95</span>x（实时生效）</label>
       <input type="range" id="rateSlider" min="0.6" max="1.25" step="0.05" value="0.95" style="width:100%;margin-top:6px;" oninput="updateRate(this.value)">
       <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:11.5px;color:var(--muted);" id="cacheStat">本地已缓存语音：0 条</span>
+        <span style="font-size:11.5px;color:var(--muted);" id="cacheStat">本地已永久缓存语音：0 条</span>
         <button class="btn btn-gold btn-sm" onclick="testXfVoice()">🎙️ 试听播音员语音</button>
       </div>
     </div>
@@ -634,22 +639,29 @@ let state = {
   rate: 0.95, muted: false, showPinyin: true,
   wallFilter: 'all', quickGray: false,
   xfAppId: '', xfSecret: '', xfKey: '', xfVoice: 'x4_xiaoyan',
-  shopItems: DEFAULT_SHOP
+  shopItems: DEFAULT_SHOP,
+  streakDays: 0, lastStudyDate: ''
 };
 
-let activeTab = 'study', dailyQueue = [], dailyIdx = 0, comboCount = 0;
+let activeTab = 'study', dailyQueue = [], dailyIdx = 0, comboCount = 0, gameCombo = 0;
 let currentGame = 'bubble', matchFirst = null, currentBubbleTarget = '', gameLocked = false;
 let wallLimit = 200, speakToken = 0, currentWs = null, pendingTimers = [];
 let parentUnlockedUntil = 0, parentPendingFn = null, parentExpectedAns = 0;
 let studyStartTime = Date.now(), eyeCareShown = false;
 
-/* 全局复用单个 Audio 对象（彻底防平板静音） */
 const globalAudio = new Audio();
 const memAudioCache = new Map();
 
-function todayStr() {
-  const d = new Date();
+function todayStr(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function recordDailyStreak() {
+  const today = todayStr();
+  if (state.lastStudyDate === today) return;
+  if (state.lastStudyDate === todayStr(-1)) state.streakDays = (state.streakDays || 0) + 1;
+  else state.streakDays = 1;
+  state.lastStudyDate = today;
 }
 function clearTimers() { while (pendingTimers.length) clearTimeout(pendingTimers.pop()); }
 function addTimer(fn, ms) {
@@ -657,7 +669,7 @@ function addTimer(fn, ms) {
   pendingTimers.push(id); return id;
 }
 
-/* IndexedDB 永久语音缓存（静默容错） */
+/* IndexedDB 永久语音缓存 */
 let idb = null;
 function openAudioDB() {
   return new Promise(resolve => {
@@ -677,8 +689,7 @@ function idbGet(key) {
   return new Promise(resolve => {
     if (!idb) return resolve(null);
     try {
-      const tx = idb.transaction('clips', 'readonly');
-      const req = tx.objectStore('clips').get(key);
+      const req = idb.transaction('clips', 'readonly').objectStore('clips').get(key);
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => resolve(null);
     } catch(e) { resolve(null); }
@@ -765,7 +776,7 @@ function stopAllAudio() {
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
 }
 
-/* 原生 Web Crypto API 生成讯飞 HMAC-SHA256 鉴权 URL（零国外 CDN 依赖） */
+/* 原生 Web Crypto API 讯飞鉴权 */
 async function getXfWsUrl() {
   const host = 'tts-api.xfyun.cn';
   const date = new Date().toUTCString();
@@ -781,7 +792,6 @@ async function getXfWsUrl() {
 
 function cleanSpeakText(t) { return String(t || '').replace(/[^\u4e00-\u9fa5，。！？、]/g, '').trim(); }
 
-/* 核心语音引擎：IndexedDB 永久缓存 -> 讯飞播音员(2.5s超时保护) -> 手机原生兜底 */
 async function speakText(rawText, onDone, debugMode = false) {
   if (state.muted) return;
   const text = cleanSpeakText(rawText);
@@ -833,7 +843,6 @@ async function speakText(rawText, onDone, debugMode = false) {
   const xfSpeed = Math.max(10, Math.min(90, Math.round((rate - 0.5) * 100)));
   const cacheKey = `${state.xfVoice}|${xfSpeed}|${text}`;
 
-  // 1. 优先查内存与 IndexedDB 永久缓存
   if (memAudioCache.has(cacheKey)) { playBlob(memAudioCache.get(cacheKey)); return; }
   const cachedBlob = await idbGet(cacheKey);
   if (cachedBlob && myToken === speakToken) {
@@ -842,7 +851,6 @@ async function speakText(rawText, onDone, debugMode = false) {
     return;
   }
 
-  // 2. 请求讯飞 WebSocket（带 2.5 秒超时保护）
   try {
     const wsUrl = await getXfWsUrl();
     if (myToken !== speakToken) return;
@@ -955,8 +963,7 @@ function showCelebration(ico, title, desc, btnText = '开心收下', onBtn = nul
 
 function petCheer() {
   sfxTap();
-  const msg = CHEERS[Math.floor(Math.random() * CHEERS.length)];
-  showToast(msg);
+  showToast(CHEERS[Math.floor(Math.random() * CHEERS.length)]);
   burstConfetti(60, 120, 14);
 }
 
@@ -1041,16 +1048,15 @@ function updateUI() {
   document.getElementById('coinCount').textContent = state.coins;
   document.getElementById('shopCoins').textContent = state.coins;
   document.getElementById('trophyCount').textContent = TROPHIES.filter(t => mastered >= t.target).length;
+  document.getElementById('streakBadge').textContent = `🔥 打卡 ${state.streakDays || 0} 天`;
   document.getElementById('ruleTip').textContent = state.masterRule === 1 ? '认对 1 次立即变灰' : '跨 3 天认对彻底变灰';
   document.getElementById('progressFill').style.width = Math.min(100, Math.round(mastered / state.target * 100)) + '%';
 
-  // 更新成长小宠物
   let pet = PET_STAGES[0];
   for (const s of PET_STAGES) { if (mastered >= s.min) pet = s; }
   document.getElementById('petAvatar').textContent = pet.icon;
   document.getElementById('petStage').textContent = pet.name;
 
-  // 按需渲染，不白耗性能
   if (activeTab === 'wall') renderWall();
   if (activeTab === 'wrong') renderWrong();
 }
@@ -1084,6 +1090,7 @@ function initDailyTask(onlyWrong = false) {
 }
 
 function renderStudy() {
+  clearTimers();
   const item = dailyQueue[dailyIdx];
   document.getElementById('taskIndex').textContent = Math.min(dailyIdx + 1, dailyQueue.length);
   document.getElementById('taskTotal').textContent = dailyQueue.length;
@@ -1108,7 +1115,6 @@ function renderStudy() {
     });
   }
 
-  // 防狂点冷却（1.1秒后「认识了」亮起）
   const btnKnow = document.getElementById('btnKnow');
   btnKnow.disabled = true;
   addTimer(() => { btnKnow.disabled = false; }, 1100);
@@ -1118,6 +1124,7 @@ function markAnswer(isOk) {
   const item = dailyQueue[dailyIdx]; if (!item) return;
   const box = document.getElementById('charDisplay').getBoundingClientRect();
   if (isOk) {
+    recordDailyStreak();
     comboCount++;
     const today = todayStr();
     let msg = '答对了！+5金币';
@@ -1239,21 +1246,29 @@ function renderWrong() {
 }
 function reviewWrongInStudy() { if (!state.chars.some(x => x.wrong)) return showToast('目前没有错题哦'); initDailyTask(true); switchTab('study'); }
 
-/* 趣味游戏（同音字去重 + 真实点击触发下一题发音，防平板静音） */
+/* 趣味游戏（智能复习出题 + 同音字去重 + 自动跳下一题且保留按钮 + 连胜激励） */
 function pickUniqueByPinyin(pool, count) {
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const priority = pool.filter(x => x.wrong || x.ok < state.masterRule).sort(() => Math.random() - 0.5);
+  const mastered = pool.filter(x => !x.wrong && x.ok >= state.masterRule).sort(() => Math.random() - 0.5);
+  const mixed = [...priority.slice(0, Math.ceil(count * 0.75)), ...mastered, ...priority.slice(Math.ceil(count * 0.75))];
   const res = [], usedP = new Set();
-  for (const item of shuffled) {
+  for (const item of mixed) {
     const key = item.p || item.c;
     if (!usedP.has(key)) { usedP.add(key); res.push(item); }
     if (res.length >= count) break;
   }
-  return res;
+  return res.sort(() => Math.random() - 0.5);
+}
+
+function updateGameStatusBar() {
+  const bar = document.getElementById('gameStatusBar');
+  if (bar) bar.textContent = gameCombo >= 2 ? `🔥 游戏 ${gameCombo} 连胜！太棒啦！` : '';
 }
 
 function startGame(type) {
   stopAllAudio(); gameLocked = false; currentGame = type;
   document.getElementById('gameNextBar').classList.remove('show');
+  updateGameStatusBar();
   ['bubble','pinyin','match'].forEach(t => { const b = document.getElementById('gt-' + t); if (b) b.className = t === type ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-soft'; });
   const area = document.getElementById('gameArea');
   if (state.chars.length < 4) { area.innerHTML = '字库至少需要4个字'; return; }
@@ -1290,25 +1305,43 @@ function startGame(type) {
 }
 
 function speakBubbleTarget() { if (currentBubbleTarget) speakText(currentBubbleTarget); }
+
 function checkBubbleAns(el, pick, ans) {
   if (gameLocked) return;
   const r = el.getBoundingClientRect();
   if (pick === ans) {
-    gameLocked = true; el.classList.add('popped'); sfxPop(); setTimeout(sfxCorrect, 70);
-    burstConfetti(r.left + r.width/2, r.top + r.height/2, 32);
-    state.coins += 3; save(); showToast('🫧 戳中啦！真棒 +3金币');
+    gameLocked = true; gameCombo++; recordDailyStreak();
+    el.classList.add('popped'); sfxPop(); setTimeout(sfxCorrect, 70);
+    burstConfetti(r.left + r.width/2, r.top + r.height/2, gameCombo >= 3 ? 42 : 28);
+    state.coins += 3; save(); updateGameStatusBar();
+    showToast(gameCombo === 3 || gameCombo === 5 || gameCombo === 10 ? `🔥 太厉害啦！${gameCombo}连胜 +3金币` : '🫧 戳中啦！真棒 +3金币');
     document.getElementById('gameNextBar').classList.add('show');
-  } else { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfxWrong(); showToast('不是这个泡泡哦，再听一次~'); speakText(ans); }
+    addTimer(() => startGame('bubble'), 1000);
+  } else {
+    gameCombo = 0; updateGameStatusBar();
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    sfxWrong(); showToast('不是这个泡泡哦，再听一次~'); speakText(ans);
+  }
 }
+
 function checkPinyinAns(btn, pick, ans) {
   if (gameLocked) return;
   const r = btn.getBoundingClientRect();
   if (pick === ans) {
-    gameLocked = true; btn.classList.add('correct'); sfxCorrect(); burstConfetti(r.left + r.width/2, r.top + r.height/2, 26);
-    state.coins += 3; save(); showToast('🎉 答对了！+3金币');
+    gameLocked = true; gameCombo++; recordDailyStreak();
+    btn.classList.add('correct'); sfxCorrect();
+    burstConfetti(r.left + r.width/2, r.top + r.height/2, gameCombo >= 3 ? 40 : 26);
+    state.coins += 3; save(); updateGameStatusBar();
+    showToast(gameCombo === 3 || gameCombo === 5 || gameCombo === 10 ? `🔥 太厉害啦！${gameCombo}连胜 +3金币` : '🎉 答对了！+3金币');
     document.getElementById('gameNextBar').classList.add('show');
-  } else { btn.classList.add('wrong-ans'); sfxWrong(); showToast('不对哦，再听一次~'); speakText(ans); setTimeout(() => btn.classList.remove('wrong-ans'), 500); }
+    addTimer(() => startGame('pinyin'), 1000);
+  } else {
+    gameCombo = 0; updateGameStatusBar();
+    btn.classList.add('wrong-ans'); sfxWrong(); showToast('不对哦，再听一次~'); speakText(ans);
+    setTimeout(() => btn.classList.remove('wrong-ans'), 500);
+  }
 }
+
 function pickMatch(el) {
   if (gameLocked || el.classList.contains('done')) return;
   if (!matchFirst) { matchFirst = el; el.classList.add('selected'); sfxTap(); if (el.dataset.side === 'l') speakText(el.dataset.id); return; }
@@ -1318,13 +1351,18 @@ function pickMatch(el) {
   if (matchFirst.dataset.id === el.dataset.id) {
     matchFirst.classList.add('done'); el.classList.add('done'); matchFirst.classList.remove('selected');
     sfxCorrect(); burstConfetti(r.left + r.width/2, r.top + r.height/2, 18);
-    state.coins += 2; save(); matchFirst = null;
+    state.coins += 2; recordDailyStreak(); save(); matchFirst = null;
     if (!document.querySelector('.match-item:not(.done)')) {
-      gameLocked = true; sfxWin(); burstConfetti(window.innerWidth/2, window.innerHeight/2, 48);
-      showToast('🎉 连连看通关！+10金币'); state.coins += 10; save();
+      gameLocked = true; gameCombo++; sfxWin(); burstConfetti(window.innerWidth/2, window.innerHeight/2, 48);
+      showToast('🎉 连连看通关！+10金币'); state.coins += 10; save(); updateGameStatusBar();
       document.getElementById('gameNextBar').classList.add('show');
+      addTimer(() => startGame('match'), 1200);
     }
-  } else { sfxWrong(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); matchFirst.classList.remove('selected'); matchFirst = null; showToast('配对不对哦'); }
+  } else {
+    gameCombo = 0; updateGameStatusBar();
+    sfxWrong(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    matchFirst.classList.remove('selected'); matchFirst = null; showToast('配对不对哦');
+  }
 }
 
 /* 批量去重入库 */
@@ -1341,7 +1379,7 @@ function batchImport() {
 function renderTrophies() {
   const m = getMasteredCount();
   document.getElementById('trophyList').innerHTML = TROPHIES.map(t => `<div class="trophy-row ${m >= t.target ? 'unlocked' : ''}"><div style="font-size:26px;">${t.icon}</div><div style="flex:1;"><strong>${t.name}</strong><div style="font-size:12px;color:var(--muted);">${t.desc}</div></div><div style="font-size:12px;font-weight:800;color:${m >= t.target ? 'var(--primary-dark)' : 'var(--muted)'};">${m >= t.target ? '已获得' : '未解锁'}</div></div>`).join('');
-  document.getElementById('shopList').innerHTML = state.shopItems.map((s, idx) => `<div class="shop-row"><div>${s.icon || '🎁'} <strong>${s.name}</strong></div><div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-gold btn-sm" onclick="buyReward('${s.name}',${s.cost})">${s.cost} 🪙</button><button class="edit-mini-btn" onclick="requireParent(() => deleteReward(${idx}))">✕</button></div></div>`).join('');
+  document.getElementById('shopList').innerHTML = state.shopItems.map((s, idx) => `<div class="shop-row"><div>${s.icon || '🎁'} <strong>${s.name}</strong></div><div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-gold btn-sm" onclick="buyRewardByIdx(${idx})">${s.cost} 🪙</button><button class="edit-mini-btn" onclick="requireParent(() => deleteReward(${idx}))">✕</button></div></div>`).join('');
 }
 function addCustomReward() {
   const name = prompt('输入给宝贝的奖励名称（例如：看20分钟动画片）：');
@@ -1355,11 +1393,12 @@ function deleteReward(idx) {
   if (!confirm('确定删除这个奖励项吗？')) return;
   state.shopItems.splice(idx, 1); save(); renderTrophies();
 }
-function buyReward(name, cost) {
-  if (state.coins < cost) { sfxWrong(); return showToast('金币还不够哦，再多认几个字吧！'); }
-  state.coins -= cost; save(); renderTrophies(); closeModal('trophyModal');
+function buyRewardByIdx(idx) {
+  const item = state.shopItems[idx]; if (!item) return;
+  if (state.coins < item.cost) { sfxWrong(); return showToast('金币还不够哦，再多认几个字吧！'); }
+  state.coins -= item.cost; save(); renderTrophies(); closeModal('trophyModal');
   sfxWin(); burstConfetti(window.innerWidth/2, window.innerHeight/2, 50);
-  showCelebration('🎟️', '亲子兑换券生效啦！', `宝贝成功兑换了【${name}】！快把屏幕拿给爸爸妈妈看，兑现奖励吧~`, '太开心啦！');
+  showCelebration('🎟️', '亲子兑换券生效啦！', `宝贝成功兑换了【${item.name}】！快把屏幕拿给爸爸妈妈看，兑现奖励吧~`, '太开心啦！');
 }
 
 /* 设置、安全备份（剔除讯飞密钥）与切换 */
