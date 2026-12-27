@@ -142,7 +142,8 @@
   .bubble.popped { animation: bubblePop 0.42s var(--ease) forwards !important; pointer-events: none; }
   .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px auto 0; max-width: 500px; }
   .match-col { display: flex; flex-direction: column; gap: 10px; }
-  .match-item { padding: 15px 10px; border-radius: 18px; border: 2px solid var(--border); background: #fff; font-size: 28px; font-family: var(--kaiti); font-weight: 700; text-align: center; cursor: pointer; box-shadow: 0 4px 0 #efe1cb; }
+  .match-item { padding: 15px 10px; border-radius: 18px; border: 2px solid var(--border); background: #fff; font-size: 28px; font-family: var(--kaiti); font-weight: 700; text-align: center; cursor: pointer; box-shadow: 0 4px 0 #efe1cb; word-break: keep-all; white-space: nowrap; }
+  .match-item.multi { font-size: 21px; padding: 15px 6px; }
   .match-item.selected { border-color: var(--sky); background: #eff6ff; color: #1d4ed8; }
   .match-item.done { opacity: 0.25; pointer-events: none; background: #dcfce7; }
   .game-next-bar { margin-top: 12px; display: none; justify-content: center; }
@@ -302,7 +303,7 @@
       <div style="font-size:12px;color:#065f46;background:#ecfdf5;border:1.5px solid #a7f3d0;padding:10px 12px;border-radius:14px;margin-bottom:10px;font-weight:700;line-height:1.55;">
         支持 3 种粘贴方式（自动去重、保留原进度）：<br>
         1. 精准补全：<code>森|sēn|森林,阴森</code>（每行一条）<br>
-        2. 双字词组：<code>森林 蓝天 白云</code>（自动拆字并挂载组词）<br>
+        2. 常用词组（2–4字）：<code>森林 副班长 歪歪扭扭</code>（自动拆字并挂载组词）<br>
         3. 整段课文：直接粘贴，自动提取单字（不瞎造假词）
       </div>
       <textarea id="importText" rows="6" placeholder="粘贴词语、课文或「字|拼音|组词」到这里..."></textarea>
@@ -468,7 +469,7 @@ async function speakText(rawText,onDone,debugMode=false){
     const fail=msg=>{ if(settled||myToken!==speakToken)return; settled=true; try{ws.close();}catch(e){} currentWs=null; if(debugMode&&msg)showToast(msg); playNative(); };
     addAudioTimer(()=>{if(!settled&&myToken===speakToken)fail('讯飞连接超时，已切本地语音');},2500);
     ws.onopen=()=>{ if(myToken!==speakToken){ws.close();return;} const b64=btoa(String.fromCharCode(...new TextEncoder().encode(text))); ws.send(JSON.stringify({common:{app_id:state.xfAppId},business:{aue:'lame',sfl:1,auf:'audio/L16;rate=16000',vcn:state.xfVoice||'x4_xiaoyan',speed:xfSpeed,volume:85,pitch:50,tte:'UTF8'},data:{status:2,text:b64}})); };
-    ws.onmessage=e=>{ if(settled||myToken!==speakToken)return; try{const res=JSON.parse(e.data); if(res.code!==0){fail(`讯飞错误(${res.code})`);return;} if(res.data&&res.data.audio){const bin=atob(res.data.audio),bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i); chunks.push(bytes);} if(res.data&&res.data.status===2){settled=true;ws.close();currentWs=null; if(chunks.length){const blob=new Blob(chunks,{type:'audio/mpeg'});memAudioCache.set(cacheKey,blob);idbPut('clips',cacheKey,blob);playBlob(blob);}else playNative();}}catch(err){fail('音频解析异常');} };
+    ws.onmessage=e=>{ if(settled||myToken!==speakToken){ try{ws.close();}catch(err){} return; } try{const res=JSON.parse(e.data); if(res.code!==0){fail(`讯飞错误(${res.code})`);return;} if(res.data&&res.data.audio){const bin=atob(res.data.audio),bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i); chunks.push(bytes);} if(res.data&&res.data.status===2){settled=true;ws.close();currentWs=null; if(chunks.length){const blob=new Blob(chunks,{type:'audio/mpeg'});memAudioCache.set(cacheKey,blob);idbPut('clips',cacheKey,blob);playBlob(blob);}else playNative();}}catch(err){fail('音频解析异常');} };
     ws.onerror=()=>fail('讯飞连接失败');
   }catch(e){playNative();}
 }
@@ -542,11 +543,29 @@ function migrateState(p){
     if(typeof item.ok!=='number') item.ok=0;
     if(typeof item.ebStage!=='number') item.ebStage=item.ok>0?Math.min(2,item.ok):0;
     if(typeof item.nextReviewDate!=='string') item.nextReviewDate='';
-    if(POLYPHONE_FIX[item.c]){ item.p=POLYPHONE_FIX[item.c].p; if(!item.w) item.w=POLYPHONE_FIX[item.c].w; }
+    if(POLYPHONE_FIX[item.c]){ if(!item.p) item.p=POLYPHONE_FIX[item.c].p; if(!item.w) item.w=POLYPHONE_FIX[item.c].w; }
   });
   const xi=state.chars.find(x=>x.c==='西'); if(xi&&xi.p==='xi') xi.p='xī';
 }
-function checkSevenDayBackupReminder(){ const last=Number(localStorage.getItem('xzk_last_backup_ts')||0); if(last && Date.now()-last > 7*86400000) showToast('💡 距离上次导出备份已超 7 天，建议在设置里下载一份'); }
+function checkSevenDayBackupReminder(){
+  const last=Number(localStorage.getItem('xzk_last_backup_ts')||0);
+  const hasProgress=state.chars.some(x=>x.ok>0||x.wrong||x.writeWrong)||(state.totalStudyDays||0)>=7;
+  if(!last && !hasProgress) return;
+  if(last && Date.now()-last <= 7*86400000) return;
+  const snooze=Number(localStorage.getItem('xzk_backup_snooze_ts')||0);
+  if(snooze && Date.now()-snooze < 86400000) return;
+  addAudioTimer(()=>{
+    if(document.getElementById('celebModal')?.classList.contains('show')) return;
+    localStorage.setItem('xzk_backup_snooze_ts', String(Date.now()));
+    showCelebration(
+      '💾',
+      '该做每周备份啦',
+      '距离上次导出备份已经超过 7 天。建议现在下载一份 .json 存到微信或网盘，换设备/误删都不怕。',
+      '立即下载备份',
+      ()=>{ downloadBackup(); localStorage.removeItem('xzk_backup_snooze_ts'); closeModal('celebModal'); }
+    );
+  }, 1500);
+}
 async function init(){
   checkStorageAvailable();
   await openAudioDB();
@@ -567,19 +586,19 @@ async function init(){
   document.getElementById('xfAppId').value=state.xfAppId||''; document.getElementById('xfSecret').value=state.xfSecret||''; document.getElementById('xfKey').value=state.xfKey||''; document.getElementById('xfVoice').value=state.xfVoice||'x4_xiaoyan';
   updateXfBadge(); initDailyTask(false,false); updateFilterBtnStyles(); updateUI(); checkSevenDayBackupReminder();
 }
-function save(){
+function save(opts={}){
   try{
     const raw=JSON.stringify(state);
     localStorage.setItem('xzk_state_v2',raw);
     localStorage.setItem('xzk_state_v2_backup',raw);
     idbPut('state_backup','latest',raw);
   }catch(e){ if(!quotaWarned){ quotaWarned=true; showToast('⚠️ 本地存储已满，请尽快在设置里下载备份'); } }
-  updateUI();
+  updateUI(opts);
 }
 function getMasteredCount(){ return state.chars.filter(x=>x.ok>=state.masterRule).length; }
 function updateXfBadge(){ const b=document.getElementById('xfBadge'),sp=document.getElementById('speakBtnLabel'),en=!!(state.xfAppId&&state.xfSecret&&state.xfKey); if(b){const names={x4_xiaoyan:'讯飞小燕',x4_yezi:'讯飞小露',aisjiuxu:'讯飞许久'}; b.textContent=en?`✅ 已启用讯飞播音员：${names[state.xfVoice]||state.xfVoice}`:'填好三项信息后自动启用讯飞播音员'; b.style.color=en?'#059669':'#1e40af';} if(sp)sp.textContent=en?'🎙️ 读一读':'🔊 读一读'; }
 function saveXfConfig(){ state.xfAppId=(document.getElementById('xfAppId').value||'').trim(); state.xfSecret=(document.getElementById('xfSecret').value||'').trim(); state.xfKey=(document.getElementById('xfKey').value||'').trim(); state.xfVoice=document.getElementById('xfVoice').value||'x4_xiaoyan'; memAudioCache.clear(); updateXfBadge(); save(); }
-function updateUI(){
+function updateUI(opts={}){
   const m=getMasteredCount();
   document.getElementById('masteredCount').textContent=m; document.getElementById('targetCount').textContent=state.target;
   document.getElementById('coinCount').textContent=state.coins; document.getElementById('shopCoins').textContent=state.coins;
@@ -590,7 +609,7 @@ function updateUI(){
   document.getElementById('progressFill').style.width=Math.min(100,Math.round(m/state.target*100))+'%';
   const gs=m*3+(state.dewDrops||0); let pet=PET_STAGES[0]; for(const s of PET_STAGES)if(gs>=s.min)pet=s;
   document.getElementById('petAvatar').textContent=pet.icon; document.getElementById('petStage').textContent=pet.name;
-  if(activeTab==='wall')renderWall(); if(activeTab==='wrong')renderWrong();
+  if(activeTab==='wall'&&!opts.skipWallRender)renderWall(); if(activeTab==='wrong')renderWrong();
 }
 let toastTimer=null;
 function showToast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); if(toastTimer)clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2200); }
@@ -716,13 +735,13 @@ function finishTeachMe(){ sfxTap(); showToast('诚实学习真棒！+1 露珠');
 function goNextStudy(){ if(dailyIdx<dailyQueue.length-1){dailyIdx++; saveSessionProgress(); save(); renderStudy();}else{state.session=null; save(); startCheckpoint();} }
 
 function startCheckpoint(){ stopAllAudio(); clearCpTimer(); const u=[...new Set(sessionStudied)]; if(u.length<3){finishGrandSlam();return;} cpQueue=u.sort(()=>Math.random()-0.5).slice(0,3); cpIdx=0; document.getElementById('studyContent').classList.add('hidden'); document.getElementById('studyTopBtns').classList.add('hidden'); document.getElementById('checkpointArea').classList.remove('hidden'); renderCheckpointQ(); }
-function renderCheckpointQ(){ cpLocked=false; const target=cpQueue[cpIdx]; document.getElementById('studyHeaderLabel').innerHTML=`🎯 闯关小验收 ${cpIdx+1}/3（全部戳对领 20 金币 + 游戏门票！）`; const dist=pickGamePool(state.chars.filter(x=>x.c!==target.c),3); const opts=[target,...dist].sort(()=>Math.random()-0.5); document.getElementById('checkpointArea').innerHTML=`<div><div style="margin-bottom:8px;"><button class="btn btn-gold" onclick="speakText('${target.c}')">🎙️ 听一听，找出刚才学过的字</button></div><div class="bubble-wrap">${opts.map(o=>`<div class="bubble" onclick="checkCheckpointAns(this,'${o.c}','${target.c}')">${o.c}</div>`).join('')}</div></div>`; speakText(target.c); }
+function renderCheckpointQ(){ cpLocked=false; const target=cpQueue[cpIdx]; document.getElementById('studyHeaderLabel').innerHTML=`🎯 小验收 ${cpIdx+1}/3（听音找出刚才学过的字）`; const dist=pickGamePool(state.chars.filter(x=>x.c!==target.c),3); const opts=[target,...dist].sort(()=>Math.random()-0.5); document.getElementById('checkpointArea').innerHTML=`<div><div style="margin-bottom:8px;"><button class="btn btn-gold" onclick="speakText('${target.c}')">🎙️ 听一听，找出刚才学过的字</button></div><div class="bubble-wrap">${opts.map(o=>`<div class="bubble" onclick="checkCheckpointAns(this,'${o.c}','${target.c}')">${o.c}</div>`).join('')}</div></div>`; speakText(target.c); }
 function checkCheckpointAns(el,pick,ans){
   if(cpLocked)return; const r=el.getBoundingClientRect();
   if(pick===ans){ cpLocked=true; el.classList.add('popped'); sfxPop(); setTimeout(sfxCorrect,70); burstConfetti(r.left+r.width/2,r.top+r.height/2,30); clearCpTimer(); cpTimer=setTimeout(()=>{cpTimer=null;if(activeTab!=='study')return;if(cpIdx<cpQueue.length-1){cpIdx++;renderCheckpointQ();}else finishGrandSlam();},850); }
   else{ const targetObj=cpQueue[cpIdx]; if(targetObj){ targetObj.wrong=true; targetObj.ebStage=0; save(); } el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake'); sfxSoftHint(); showToast('再仔细听一次哦~'); speakText(ans); }
 }
-function finishGrandSlam(){ sfxWin(); burstConfetti(window.innerWidth/2,window.innerHeight/2,65); state.coins+=20; state.dewDrops=(state.dewDrops||0)+5; state.ticketDate=todayStr(); recordDailyGrowth(); save(); showCelebration('🎟️','闯关大满贯 + 解锁游戏门票！','奖励 20 金币，今日无拼音游戏已解锁！','去玩游戏',()=>{closeModal('celebModal');switchTab('game');}); }
+function finishGrandSlam(){ sfxWin(); burstConfetti(window.innerWidth/2,window.innerHeight/2,65); state.coins+=20; state.dewDrops=(state.dewDrops||0)+5; state.ticketDate=todayStr(); recordDailyGrowth(); save(); showCelebration('🎉','这一组完成啦！','刚才学过的字都认出来啦，可以休息一下，或者去玩会儿识字小游戏~','去玩游戏',()=>{closeModal('celebModal');switchTab('game');}); }
 
 function openEditChar(item){ if(!item)return; editingCharObj=item; document.getElementById('editCharTitle').textContent=item.c; document.getElementById('editPinyinInput').value=item.p||''; document.getElementById('editWordsInput').value=item.w||''; openModal('editCharModal'); }
 function saveEditChar(){ if(!editingCharObj)return; editingCharObj.p=document.getElementById('editPinyinInput').value.trim(); editingCharObj.w=document.getElementById('editWordsInput').value.replace(/，/g,',').trim(); save(); if(activeTab==='study')renderStudy(); closeModal('editCharModal'); showToast('已保存修改'); }
@@ -732,13 +751,13 @@ function setWallFilter(f){ state.wallFilter=f; wallLimit=200; sfxTap(); updateFi
 function onWallSearchInput(){ const v=document.getElementById('wallSearch').value; document.getElementById('searchClearBtn').style.display=v?'block':'none'; if(searchDebounce)clearTimeout(searchDebounce); searchDebounce=setTimeout(()=>{wallLimit=200; renderWall();},120); }
 function clearWallSearch(){ document.getElementById('wallSearch').value=''; onWallSearchInput(); }
 function loadMoreWall(){ wallLimit+=300; sfxTap(); renderWall(); }
-function toggleQuickGray(){ if(!state.quickGray)requireParent(()=>{state.quickGray=true;wallManageMode=false;document.getElementById('quickModeBtn').textContent='⚡ 快速点灰: 开';document.getElementById('manageModeBtn').textContent='🛠️ 管理字库: 关';});else{state.quickGray=false;document.getElementById('quickModeBtn').textContent='⚡ 快速点灰: 关';} }
-function toggleWallManage(){ if(!wallManageMode)requireParent(()=>{wallManageMode=true;state.quickGray=false;document.getElementById('manageModeBtn').textContent='🛠️ 管理字库: 开';document.getElementById('quickModeBtn').textContent='⚡ 快速点灰: 关';});else{wallManageMode=false;document.getElementById('manageModeBtn').textContent='🛠️ 管理字库: 关';} }
-function renderWall(){ const grid=document.getElementById('wallGrid');if(!grid)return; const kw=(document.getElementById('wallSearch')?.value||'').trim(); let list=state.chars; if(kw)list=list.filter(x=>x.c.includes(kw)||(x.p&&x.p.includes(kw))||(x.w&&x.w.includes(kw))); if(state.wallFilter==='recent')list=[...list].filter(x=>x.addedAt).sort((a,b)=>b.addedAt-a.addedAt); if(state.wallFilter==='new')list=list.filter(x=>x.ok===0); if(state.wallFilter==='learning')list=list.filter(x=>x.ok>0&&x.ok<state.masterRule); if(state.wallFilter==='mastered')list=list.filter(x=>x.ok>=state.masterRule); document.getElementById('wallHint').textContent=`当前筛选共 ${list.length} 字（已显示 ${Math.min(wallLimit,list.length)} 字）。点字听发音。`; grid.innerHTML=''; const frag=document.createDocumentFragment(); list.slice(0,wallLimit).forEach(x=>{const d=document.createElement('div');d.className='tile'+(x.ok>=state.masterRule?' mastered':(x.ok>0?' learning':''))+(x.wrong?' wrong':'')+(x.writeWrong?' write-wrong':'');d.textContent=x.c;d.onclick=()=>{pushRecentChar(x.c); if(wallManageMode)openEditChar(x);else if(state.quickGray){x.ok=x.ok>=state.masterRule?0:state.masterRule;x.wrong=false;save();}else{speakText(x.c);showToast(`${x.c} ${x.p||''} ${x.w?'· '+x.w:''}`);}};frag.appendChild(d);}); grid.appendChild(frag); document.getElementById('loadMoreWrap').style.display=list.length>wallLimit?'block':'none'; }
+function toggleQuickGray(){ if(!state.quickGray){requireParent(()=>{state.quickGray=true;wallManageMode=false;document.getElementById('quickModeBtn').textContent='⚡ 快速点灰: 开';document.getElementById('manageModeBtn').textContent='🛠️ 管理字库: 关';});}else{state.quickGray=false;document.getElementById('quickModeBtn').textContent='⚡ 快速点灰: 关';} }
+function toggleWallManage(){ if(!wallManageMode){requireParent(()=>{wallManageMode=true;state.quickGray=false;document.getElementById('manageModeBtn').textContent='🛠️ 管理字库: 开';document.getElementById('quickModeBtn').textContent='⚡ 快速点灰: 关';});}else{wallManageMode=false;document.getElementById('manageModeBtn').textContent='🛠️ 管理字库: 关';} }
+function renderWall(){ const grid=document.getElementById('wallGrid');if(!grid)return; const kw=(document.getElementById('wallSearch')?.value||'').trim(); let list=state.chars; if(kw)list=list.filter(x=>x.c.includes(kw)||(x.p&&x.p.includes(kw))||(x.w&&x.w.includes(kw))); if(state.wallFilter==='recent')list=[...list].filter(x=>x.addedAt).sort((a,b)=>b.addedAt-a.addedAt); if(state.wallFilter==='new')list=list.filter(x=>x.ok===0); if(state.wallFilter==='learning')list=list.filter(x=>x.ok>0&&x.ok<state.masterRule); if(state.wallFilter==='mastered')list=list.filter(x=>x.ok>=state.masterRule); document.getElementById('wallHint').textContent=`当前筛选共 ${list.length} 字（已显示 ${Math.min(wallLimit,list.length)} 字）。点字听发音。`; grid.innerHTML=''; const frag=document.createDocumentFragment(); list.slice(0,wallLimit).forEach(x=>{const d=document.createElement('div');d.className='tile'+(x.ok>=state.masterRule?' mastered':(x.ok>0?' learning':''))+(x.wrong?' wrong':'')+(x.writeWrong?' write-wrong':'');d.textContent=x.c;d.onclick=()=>{pushRecentChar(x.c); if(wallManageMode)openEditChar(x);else if(state.quickGray){x.ok=x.ok>=state.masterRule?0:state.masterRule;x.wrong=false;d.className='tile'+(x.ok>=state.masterRule?' mastered':(x.ok>0?' learning':''))+(x.wrong?' wrong':'')+(x.writeWrong?' write-wrong':'');save({skipWallRender:true});}else{speakText(x.c);showToast(`${x.c} ${x.p||''} ${x.w?'· '+x.w:''}`);}};frag.appendChild(d);}); grid.appendChild(frag); document.getElementById('loadMoreWrap').style.display=list.length>wallLimit?'block':'none'; }
 function renderWrong(){ const wrongs=state.chars.filter(x=>x.wrong||x.writeWrong); document.getElementById('wrongListCount').textContent=wrongs.length; const g=document.getElementById('wrongGrid'),e=document.getElementById('wrongEmpty'); g.innerHTML=''; e.style.display=wrongs.length?'none':'block'; wrongs.forEach(x=>{const d=document.createElement('div');d.className='tile'+(x.wrong?' wrong':'')+(x.writeWrong?' write-wrong':'');d.textContent=x.c;d.onclick=()=>x.writeWrong?openTraceModal(x):speakText(x.c);g.appendChild(d);}); }
 function reviewWrongInStudy(){ if(!state.chars.some(x=>x.wrong))return showToast('目前没有认读加油字哦'); initDailyTask(true,true); switchTab('study'); }
-function getAllValidTwoCharWords(){ const set=new Set(); state.chars.forEach(x=>{ if(x.w) x.w.split(',').forEach(w=>{ const s=w.trim(); if(s.length===2) set.add(s); }); }); return set; }
-function markGameReviewDone(charStr){ const item=state.chars.find(x=>x.c===charStr); if(item){ advanceEbbinghaus(item); item.wrong=false; } }
+function getAllValidWords(){ const set=new Set(); state.chars.forEach(x=>{ if(x.w) x.w.split(',').forEach(w=>{ const s=w.trim(); if(s.length>=2&&s.length<=4) set.add(s); }); }); return set; }
+function markGameReviewDone(charStr){ const item=state.chars.find(x=>x.c===charStr); if(item){ if((item.ok||0)>=1 || item.wrong) advanceEbbinghaus(item); item.wrong=false; } }
 function pickGamePool(pool,count){ const recentSet=new Set(state.recentChars||[]), today=todayStr(); const priority=pool.filter(x=>recentSet.has(x.c)||x.wrong||(x.nextReviewDate&&x.nextReviewDate<=today)).sort(()=>Math.random()-0.5); const rest=pool.filter(x=>!priority.includes(x)).sort(()=>Math.random()-0.5); return [...priority,...rest].slice(0,count); }
 function updateGameStatusBar(){ const b=document.getElementById('gameStatusBar'); if(b)b.textContent=gameCombo>=2?`🔥 游戏 ${gameCombo} 连胜！太棒啦！`:''; }
 function startGame(type){
@@ -748,41 +767,62 @@ function startGame(type){
   const area=document.getElementById('gameArea');
   if(!hasGameTicket()){ area.innerHTML=`<div class="ticket-lock-card"><div style="font-size:44px;margin-bottom:8px;">🎟️</div><div style="font-size:18px;font-weight:900;margin-bottom:6px;">今日游戏门票还没解锁</div><div style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">先完成「今日学」闯关验收即可免费解锁无拼音游戏。</div><button class="btn btn-primary" onclick="switchTab('study')">去完成今日学</button></div>`; return; }
   if(type==='wordMatch'){
-    const pairs=[], usedL=new Set(), usedR=new Set();
-    for(const item of pickGamePool(state.chars.filter(x=>x.w), 50)){ const words=item.w.split(',').map(s=>s.trim()).filter(s=>s.length===2); const valid=words.find(w=>!usedL.has(w[0])&&!usedR.has(w[1])); if(valid){ usedL.add(valid[0]); usedR.add(valid[1]); pairs.push({id:valid,word:valid,left:valid[0],right:valid[1]}); if(pairs.length===4)break; } }
+    const pairs=[], usedL=new Set(), usedR=new Set(), usedWords=new Set();
+    for(const item of pickGamePool(state.chars.filter(x=>x.w), 80)){
+      const words=item.w.split(',').map(s=>s.trim()).filter(s=>s.length>=2&&s.length<=4&&s.includes(item.c)&&!usedWords.has(s));
+      let chosen=null;
+      for(const w of words){
+        const idx=w.indexOf(item.c);
+        let left, right;
+        if(w.length===2){ left=w[0]; right=w[1]; }
+        else if(w.length===4){ left=w.slice(0,2); right=w.slice(2); }
+        else if(idx===0){ left=w[0]; right=w.slice(1); }
+        else if(idx===w.length-1){ left=w.slice(0,-1); right=w[w.length-1]; }
+        else { left=w.slice(0,idx+1); right=w.slice(idx+1); }
+        if(!usedL.has(left)&&!usedR.has(right)){ chosen={id:w,word:w,left,right,target:item.c}; break; }
+      }
+      if(chosen){ usedL.add(chosen.left); usedR.add(chosen.right); usedWords.add(chosen.word); pairs.push(chosen); if(pairs.length===4)break; }
+    }
     if(pairs.length<4){startGame('bubble');return;}
     const right=[...pairs].sort(()=>Math.random()-0.5); matchFirst=null;
-    area.innerHTML=`<div style="font-size:13.5px;color:var(--muted);font-weight:700;margin-bottom:6px;">无拼音组词连连看：把左右两个字连成词</div><div class="match-grid"><div class="match-col">${pairs.map(x=>`<div class="match-item" data-id="${x.id}" data-ch="${x.left}" data-side="l" onclick="pickWordMatch(this)">${x.left}</div>`).join('')}</div><div class="match-col">${right.map(x=>`<div class="match-item" data-id="${x.id}" data-ch="${x.right}" data-side="r" onclick="pickWordMatch(this)">${x.right}</div>`).join('')}</div></div>`;
+    area.innerHTML=`<div style="font-size:13.5px;color:var(--muted);font-weight:700;margin-bottom:6px;">无拼音组词连连看：把左右两部分连成词</div><div class="match-grid"><div class="match-col">${pairs.map(x=>`<div class="match-item${x.left.length>1?' multi':''}" data-id="${x.id}" data-ch="${x.left}" data-target="${x.target}" data-side="l" onclick="pickWordMatch(this)">${x.left}</div>`).join('')}</div><div class="match-col">${right.map(x=>`<div class="match-item${x.right.length>1?' multi':''}" data-id="${x.id}" data-ch="${x.right}" data-target="${x.target}" data-side="r" onclick="pickWordMatch(this)">${x.right}</div>`).join('')}</div></div>`;
   }else if(type==='fillWord'){
-    const candidates=pickGamePool(state.chars.filter(x=>x.w), 50).map(x=>{ const words=x.w.split(',').map(s=>s.trim()).filter(s=>s.length===2&&s.includes(x.c)); if(!words.length)return null; const word=words[0], masked=word[0]===x.c?('＿'+word[1]):(word[0]+'＿'); return {item:x,word,masked}; }).filter(Boolean);
+    const candidates=pickGamePool(state.chars.filter(x=>x.w), 60).map(x=>{
+      const words=x.w.split(',').map(s=>s.trim()).filter(s=>s.length>=2&&s.length<=4&&s.includes(x.c));
+      if(!words.length)return null;
+      const nonDup=words.find(w=>w.split(x.c).length===2);
+      const word=nonDup||words[0];
+      const masked=word.split(x.c).join('＿');
+      return {item:x,word,masked};
+    }).filter(Boolean);
     if(candidates.length<4){startGame('bubble');return;}
     const target=candidates[Math.floor(Math.random()*candidates.length)];
     const distractors=candidates.filter(c=>c.item.c!==target.item.c).sort(()=>Math.random()-0.5).slice(0,3).map(c=>c.item);
     const opts=[target.item,...distractors].sort(()=>Math.random()-0.5);
-    area.innerHTML=`<div><div style="font-size:34px;font-family:var(--kaiti);font-weight:700;margin:8px 0;letter-spacing:4px;">${target.masked}</div><div style="margin-bottom:10px;"><button class="btn btn-gold" onclick="speakText('${target.word}')">🎙️ 听整词，补全缺字</button></div><div class="game-opt-grid">${opts.map(o=>`<button class="btn btn-soft opt-btn" onclick="checkFillWordAns(this,'${o.c}','${target.item.c}','${target.word}')">${o.c}</button>`).join('')}</div></div>`;
+    area.innerHTML=`<div><div style="font-size:34px;font-family:var(--kaiti);font-weight:700;margin:8px 0;letter-spacing:4px;">${target.masked}</div><div style="margin-bottom:10px;"><button class="btn btn-gold" data-word="${escHtml(target.word)}" onclick="speakText(this.dataset.word)">🎙️ 听整词，补全缺字</button></div><div class="game-opt-grid">${opts.map(o=>`<button class="btn btn-soft opt-btn" data-pick="${o.c}" data-ans="${target.item.c}" data-word="${escHtml(target.word)}" onclick="checkFillWordAns(this,this.dataset.pick,this.dataset.ans,this.dataset.word)">${o.c}</button>`).join('')}</div></div>`;
     speakText(target.word);
   }else{
     const opts=pickGamePool(state.chars,6), target=opts[Math.floor(Math.random()*opts.length)];
     currentBubbleTarget=target.c;
-    area.innerHTML=`<div><div style="margin-bottom:6px;"><button class="btn btn-gold" onclick="speakText(currentBubbleTarget)">🎙️ 听读音，戳对泡泡</button></div><div class="bubble-wrap">${opts.map(o=>`<div class="bubble" onclick="checkBubbleAns(this,'${o.c}','${target.c}')">${o.c}</div>`).join('')}</div></div>`;
+    area.innerHTML=`<div><div style="margin-bottom:6px;"><button class="btn btn-gold" onclick="speakText(currentBubbleTarget)">🎙️ 听读音，戳对泡泡</button></div><div class="bubble-wrap">${opts.map(o=>`<div class="bubble" data-pick="${o.c}" data-ans="${target.c}" onclick="checkBubbleAns(this,this.dataset.pick,this.dataset.ans)">${o.c}</div>`).join('')}</div></div>`;
     speakText(target.c);
   }
 }
-function pickWordMatch(el){ if(gameLocked||el.classList.contains('done'))return; if(!matchFirst){matchFirst=el;el.classList.add('selected');sfxTap();return;} if(matchFirst===el){el.classList.remove('selected');matchFirst=null;return;} if(matchFirst.dataset.side===el.dataset.side){matchFirst.classList.remove('selected');matchFirst=el;el.classList.add('selected');return;} const r=el.getBoundingClientRect(); const lEl=matchFirst.dataset.side==='l'?matchFirst:el, rEl=matchFirst.dataset.side==='r'?matchFirst:el; const combined=lEl.dataset.ch+rEl.dataset.ch; const isValid=(matchFirst.dataset.id===el.dataset.id)||getAllValidTwoCharWords().has(combined); if(isValid){ matchFirst.classList.add('done');el.classList.add('done');matchFirst.classList.remove('selected'); markGameReviewDone(lEl.dataset.ch); markGameReviewDone(rEl.dataset.ch); speakText(combined); sfxCorrect(); burstConfetti(r.left+r.width/2,r.top+r.height/2,18); state.coins+=3; save(); matchFirst=null; if(!document.querySelector('.match-item:not(.done)')){gameLocked=true;gameCombo++;sfxWin();state.coins+=10;save();updateGameStatusBar();document.getElementById('gameNextBar').classList.add('show');clearGameNextTimer();gameNextTimer=setTimeout(()=>startGame('wordMatch'),1200);} }else{gameCombo=0;updateGameStatusBar();sfxSoftHint();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');matchFirst.classList.remove('selected');matchFirst=null;} }
+function pickWordMatch(el){ if(gameLocked||el.classList.contains('done'))return; if(!matchFirst){matchFirst=el;el.classList.add('selected');sfxTap();return;} if(matchFirst===el){el.classList.remove('selected');matchFirst=null;return;} if(matchFirst.dataset.side===el.dataset.side){matchFirst.classList.remove('selected');matchFirst=el;el.classList.add('selected');return;} const r=el.getBoundingClientRect(); const lEl=matchFirst.dataset.side==='l'?matchFirst:el, rEl=matchFirst.dataset.side==='r'?matchFirst:el; const combined=lEl.dataset.ch+rEl.dataset.ch; const isValid=(matchFirst.dataset.id===el.dataset.id); if(isValid){ matchFirst.classList.add('done');el.classList.add('done');matchFirst.classList.remove('selected'); Array.from(new Set(combined.split(''))).forEach(ch=>markGameReviewDone(ch)); speakText(combined); sfxCorrect(); burstConfetti(r.left+r.width/2,r.top+r.height/2,18); state.coins+=3; save(); matchFirst=null; if(!document.querySelector('.match-item:not(.done)')){gameLocked=true;gameCombo++;sfxWin();state.coins+=10;save();updateGameStatusBar();document.getElementById('gameNextBar').classList.add('show');clearGameNextTimer();gameNextTimer=setTimeout(()=>startGame('wordMatch'),1200);} }else{gameCombo=0;updateGameStatusBar();sfxSoftHint();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');matchFirst.classList.remove('selected');matchFirst=null;} }
 function checkFillWordAns(btn,pick,ans,word){ if(gameLocked)return; const r=btn.getBoundingClientRect(); if(pick===ans){gameLocked=true;gameCombo++;recordDailyGrowth();markGameReviewDone(ans);state.dewDrops=(state.dewDrops||0)+1;btn.classList.add('correct');speakText(word);sfxCorrect();burstConfetti(r.left+r.width/2,r.top+r.height/2,26);state.coins+=5;save();updateGameStatusBar();document.getElementById('gameNextBar').classList.add('show');clearGameNextTimer();gameNextTimer=setTimeout(()=>startGame('fillWord'),1000);} else{gameCombo=0;updateGameStatusBar();btn.classList.add('wrong-ans');sfxSoftHint();speakText(word);setTimeout(()=>btn.classList.remove('wrong-ans'),500);} }
 function checkBubbleAns(el,pick,ans){ if(gameLocked)return; const r=el.getBoundingClientRect(); if(pick===ans){gameLocked=true;gameCombo++;recordDailyGrowth();markGameReviewDone(ans);state.dewDrops=(state.dewDrops||0)+1;el.classList.add('popped');sfxPop();setTimeout(sfxCorrect,70);burstConfetti(r.left+r.width/2,r.top+r.height/2,28);state.coins+=5;save();updateGameStatusBar();document.getElementById('gameNextBar').classList.add('show');clearGameNextTimer();gameNextTimer=setTimeout(()=>startGame('bubble'),1000);} else{gameCombo=0;updateGameStatusBar();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');sfxSoftHint();speakText(ans);} }
 function copyMissingWordsChars(){ const missing=state.chars.filter(x=>!x.w||!x.w.trim()).map(x=>x.c); if(!missing.length) return showToast('🎉 太棒了，所有汉字都已经有组词了！'); const txt=missing.join(''); navigator.clipboard?.writeText(txt).catch(()=>{}); document.getElementById('importText').value=txt; showToast(`已复制 ${missing.length} 个缺词汉字`); }
 function mergeWord(item, newWord){ if(!newWord) return; const arr=(item.w||'').split(',').map(s=>s.trim()).filter(Boolean); if(!arr.includes(newWord)){ arr.push(newWord); item.w=arr.slice(0,4).join(','); } }
-function batchImport(){ const raw=(document.getElementById('importText').value||'').trim(); if(!raw) return showToast('请先粘贴内容'); const map=new Map(state.chars.map(x=>[x.c,x])); let added=0, updated=0; const now=Date.now(); const ensureChar=(c)=>{ if(!map.has(c)){ const obj={c,p:'',w:'',ok:0,wrong:false,ebStage:0,nextReviewDate:'',addedAt:now}; state.chars.push(obj); map.set(c,obj); added++; return obj; } return map.get(c); }; const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); for(const line of lines){ if(line.includes('|')){ const parts=line.split('|').map(s=>s.trim()); const ch=(parts[0].match(/[\u4e00-\u9fa5]/)||[])[0]; if(!ch) continue; const item=ensureChar(ch); if(parts[1]&&!item.p) item.p=parts[1]; if(parts[2]){ parts[2].replace(/，/g,',').split(',').forEach(w=>mergeWord(item,w.trim())); updated++; } continue; } const tokens=line.split(/[\s,，、；;。！？!?\t]+/).filter(Boolean); for(const tok of tokens){ const hz=tok.match(/[\u4e00-\u9fa5]/g)||[]; if(hz.length===2){ const word=hz.join(''); hz.forEach(c=>{ const item=ensureChar(c); mergeWord(item,word); }); updated++; }else{ hz.forEach(c=>ensureChar(c)); } } } save(); document.getElementById('importResult').textContent=`完成！新增 ${added} 个汉字，更新/挂载 ${updated} 条组词。当前字库共 ${state.chars.length} 字。`; if(added>0||updated>0){ sfxCorrect(); showToast(`新增 ${added} 字 · 补词 ${updated} 条`); } }
+function batchImport(){ const raw=(document.getElementById('importText').value||'').trim(); if(!raw) return showToast('请先粘贴内容'); const map=new Map(state.chars.map(x=>[x.c,x])); let added=0, updated=0; const now=Date.now(); const ensureChar=(c)=>{ if(!map.has(c)){ const obj={c,p:'',w:'',ok:0,wrong:false,ebStage:0,nextReviewDate:'',addedAt:now}; state.chars.push(obj); map.set(c,obj); added++; return obj; } return map.get(c); }; const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); for(const line of lines){ if(line.includes('|')){ const parts=line.split('|').map(s=>s.trim()); const ch=(parts[0].match(/[\u4e00-\u9fa5]/)||[])[0]; if(!ch) continue; const item=ensureChar(ch); if(parts[1]&&!item.p) item.p=parts[1]; if(parts[2]){ parts[2].replace(/，/g,',').split(',').forEach(w=>mergeWord(item,w.trim())); updated++; } continue; } const tokens=line.split(/[\s,，、；;。！？!?\t]+/).filter(Boolean); for(const tok of tokens){ const hz=tok.match(/[\u4e00-\u9fa5]/g)||[]; if(hz.length>=2&&hz.length<=4){ const word=hz.join(''); Array.from(new Set(hz)).forEach(c=>{ const item=ensureChar(c); mergeWord(item,word); }); updated++; }else{ hz.forEach(c=>ensureChar(c)); } } } save(); document.getElementById('importResult').textContent=`完成！新增 ${added} 个汉字，更新/挂载 ${updated} 条组词。当前字库共 ${state.chars.length} 字。`; if(added>0||updated>0){ sfxCorrect(); showToast(`新增 ${added} 字 · 补词 ${updated} 条`); } }
 function renderTrophies(){ const m=getMasteredCount(); document.getElementById('trophyList').innerHTML=TROPHIES.map(t=>`<div class="trophy-row ${m>=t.target?'unlocked':''}"><div style="font-size:26px;">${t.icon}</div><div style="flex:1;"><strong>${t.name}</strong><div style="font-size:12px;color:var(--muted);">${t.desc}</div></div><div style="font-size:12px;font-weight:800;">${m>=t.target?'已获得':'未解锁'}</div></div>`).join(''); document.getElementById('shopList').innerHTML=state.shopItems.map((s,i)=>`<div class="shop-row"><div>${s.icon||'🎁'} <strong>${escHtml(s.name)}</strong></div><div style="display:flex;gap:6px;"><button class="btn btn-gold btn-sm" onclick="buyRewardByIdx(${i})">${s.cost} 🪙</button><button class="edit-mini-btn" onclick="requireParent(()=>deleteReward(${i}))">✕</button></div></div>`).join(''); }
 function addCustomReward(){ const n=prompt('奖励名称：'); if(!n||!n.trim())return; const c=parseInt(prompt('需要金币：','50'),10); if(!c||c<=0)return; state.shopItems.push({id:'c_'+Date.now(),name:n.trim(),cost:c,icon:'🎁'}); save(); renderTrophies(); }
 function deleteReward(i){ if(!confirm('确定删除这个奖励项吗？'))return; state.shopItems.splice(i,1); save(); renderTrophies(); }
 function buyRewardByIdx(i){ const it=state.shopItems[i]; if(!it)return; if(state.coins<it.cost){sfxSoftHint();return showToast('金币还不够哦');} state.coins-=it.cost; save(); renderTrophies(); closeModal('trophyModal'); sfxWin(); burstConfetti(window.innerWidth/2,window.innerHeight/2,50); showCelebration('🎟️','亲子兑换券生效啦！',`宝贝成功兑换了【${it.name}】！快把屏幕拿给爸爸妈妈看吧~`,'太开心啦！'); }
 function getSafeExportData(){ const c=Object.assign({},state,{schemaVersion:3,exportedAt:new Date().toISOString()}); delete c.xfAppId; delete c.xfSecret; delete c.xfKey; return c; }
-function downloadBackup(){ const blob=new Blob([JSON.stringify(getSafeExportData(),null,2)],{type:'application/json'}),a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`柚子识字备份_${todayStr()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); localStorage.setItem('xzk_last_backup_ts',String(Date.now())); showToast('备份文件已开始下载（不含密钥）'); }
-function restoreBackup(e){ const f=e.target.files&&e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const p=JSON.parse(r.result); if(!p||!Array.isArray(p.chars)||!p.chars.length)throw 0; const k={xfAppId:state.xfAppId,xfSecret:state.xfSecret,xfKey:state.xfKey,xfVoice:state.xfVoice}; migrateState(Object.assign({},p,k)); save(); initDailyTask(false,true); closeModal('settingsModal'); sfxCorrect(); showToast('备份已成功恢复！');}catch(err){sfxSoftHint();showToast('备份文件格式不对');}}; r.readAsText(f); e.target.value=''; }
-function exportProgress(){ const code=btoa(unescape(encodeURIComponent(JSON.stringify(getSafeExportData())))); document.getElementById('syncBox').value=code; navigator.clipboard?.writeText(code).catch(()=>{}); showToast('安全进度码已复制（不含密钥）'); }
-function importProgress(){ const code=document.getElementById('syncBox').value.trim(); if(!code)return showToast('请先粘贴进度码'); try{const p=JSON.parse(decodeURIComponent(escape(atob(code)))); if(!p||!Array.isArray(p.chars)||!p.chars.length)throw 0; const k={xfAppId:state.xfAppId,xfSecret:state.xfSecret,xfKey:state.xfKey,xfVoice:state.xfVoice}; migrateState(Object.assign({},p,k)); save(); initDailyTask(false,true); closeModal('settingsModal'); sfxCorrect(); showToast('进度已成功同步！');}catch(e){sfxSoftHint();showToast('进度码格式有误');} }
+function downloadBackup(){ const blob=new Blob([JSON.stringify(getSafeExportData(),null,2)],{type:'application/json'}),a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`柚子识字备份_${todayStr()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),10000); localStorage.setItem('xzk_last_backup_ts',String(Date.now())); showToast('备份文件已开始下载（不含密钥）'); }
+function restoreBackup(e){ const f=e.target.files&&e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const p=JSON.parse(r.result); if(!p||!Array.isArray(p.chars)||!p.chars.length)throw 0; const k={xfAppId:state.xfAppId,xfSecret:state.xfSecret,xfKey:state.xfKey,xfVoice:state.xfVoice}; editingCharObj=null; pinyinPeeked=false; clueLevel=0; migrateState(Object.assign({},p,k)); save(); initDailyTask(false,true); closeModal('settingsModal'); sfxCorrect(); showToast('备份已成功恢复！');}catch(err){sfxSoftHint();showToast('备份文件格式不对');}}; r.readAsText(f); e.target.value=''; }
+function exportProgress(){ const code=btoa(unescape(encodeURIComponent(JSON.stringify(getSafeExportData())))); document.getElementById('syncBox').value=code; navigator.clipboard?.writeText(code).catch(()=>{}); localStorage.setItem('xzk_last_backup_ts',String(Date.now())); showToast('安全进度码已复制（不含密钥，已更新备份时间）'); }
+function importProgress(){ const code=document.getElementById('syncBox').value.trim(); if(!code)return showToast('请先粘贴进度码'); try{const p=JSON.parse(decodeURIComponent(escape(atob(code)))); if(!p||!Array.isArray(p.chars)||!p.chars.length)throw 0; const k={xfAppId:state.xfAppId,xfSecret:state.xfSecret,xfKey:state.xfKey,xfVoice:state.xfVoice}; editingCharObj=null; pinyinPeeked=false; clueLevel=0; migrateState(Object.assign({},p,k)); save(); initDailyTask(false,true); closeModal('settingsModal'); sfxCorrect(); showToast('进度已成功同步！');}catch(e){sfxSoftHint();showToast('进度码格式有误');} }
 function toggleMute(){ state.muted=!state.muted; if(state.muted)stopAllAudio(); document.getElementById('soundToggle').textContent=state.muted?'🔇':'🔊'; save(); }
 function toggleTarget(){ state.target=state.target===1200?1500:1200; sfxTap(); save(); }
 function updateRate(v){ state.rate=parseFloat(v); document.getElementById('rateVal').textContent=v; save(); }
@@ -803,7 +843,8 @@ function switchTab(name){
   ['study','wall','wrong','game','import'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==name));
   if(name==='wall')renderWall(); if(name==='wrong')renderWrong(); if(name==='game')startGame(currentGame);
 }
-function resetAll(){ requireParent(()=>{ if(!confirm('确定清空所有学习进度吗？建议先点「下载备份文件」！'))return; localStorage.removeItem('xzk_state_v2'); localStorage.removeItem('xzk_state_v2_backup'); idbPut('state_backup','latest',''); location.reload(); }); }
+function resetAll(){ requireParent(()=>{ if(!confirm('确定清空所有学习进度吗？建议先点「下载备份文件」！'))return; localStorage.removeItem('xzk_state_v2'); localStorage.removeItem('xzk_state_v2_backup'); localStorage.removeItem('xzk_last_backup_ts'); localStorage.removeItem('xzk_backup_snooze_ts'); if(!idb){ location.reload(); return; } try{ const tx=idb.transaction('state_backup','readwrite'); tx.objectStore('state_backup').delete('latest'); tx.oncomplete=()=>location.reload(); tx.onerror=()=>location.reload(); }catch(e){ location.reload(); } }); }
+window.addEventListener('resize', ()=>{ if(traceMode==='free' && document.getElementById('traceModal')?.classList.contains('show')) redrawTraceCanvas(); });
 init();
 </script>
 </body>
